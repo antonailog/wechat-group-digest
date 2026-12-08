@@ -1,0 +1,4 @@
+# 要读哪些群：一行一个「wxid@chatroom<Tab>群名」，# 开头是注释。
+# 不知道 wxid 的话，跑 python3 -I 流水线/列出群.py > 配置/选群.txt，再删掉不想读的行。
+12345678901@chatroom	某某 AI 交流群
+23456789012@chatroom	某某开发者群
