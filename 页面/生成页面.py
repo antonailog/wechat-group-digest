@@ -4,7 +4,7 @@
 读：<期>/中间/ 的 写稿结果.json、整理结果.json、消息表.json、花名册.json；<期>/原始消息/图、头像；<期>/私密/今日交流*.json
 写：<期>/三栏阅读.html；跑过今日交流的再写 今日交流.js（私聊内容单独一个文件，不进页面 HTML，也不进海报）
 - 右栏原话按整理结果里这条话题的全部 msg_ids 从消息表取；图片按文件内容去重，链接按网址和标题去重。
-- 页面左边的期数栏列出最近 10 期，点了切到那一期（同一个数据目录下的相邻文件夹）。
+- 页面左栏顶上的期数导航列出同一数据目录下的全部各期，点了切到那一期（相邻文件夹）；从本机网站打开时改用网站上现有的。
 """
 import hashlib
 import json
@@ -71,16 +71,15 @@ for c in out['items']:
         if m.get('img') and (h := digest(m['img'])) and h not in seen_i:
             seen_i.add(h)
             imgs.append(m['img'])
-    items.append({k: c.get(k) for k in ('topic_id', 'section', 'urgent', 'depth', 'title', 'brief', 'points', 'check', 'sides', 'views')}
+    items.append({k: c.get(k) for k in ('topic_id', 'section', 'msg_type', 'urgent', 'depth', 'title', 'brief', 'points', 'check', 'sides', 'views')}
                  | {'n': len(ids), 'groups': len({table[i]['g'] for i in ids}), 'when': rough(table[ids[0]]) if ids else '',
                     'msgs': msgs, 'links': links, 'imgs': imgs})
 
-# 期数栏：同一数据目录下最近 10 期（含这一期）
-periods = sorted({d.name for d in (数据 / '期').iterdir() if (d / '三栏阅读.html').exists()} | {P.号}, reverse=True)[:10]
-label = lambda n: f'{int(n[4:6])}/{int(n[6:8])} {n[8:]}' if len(n) >= 9 and n[:8].isdigit() else n
+# 期数导航：同一数据目录下的全部各期（含这一期）
+periods = sorted({d.name for d in (数据 / '期').iterdir() if (d / '三栏阅读.html').exists()} | {P.号}, reverse=True)
 meta = {'issue': out.get('issue', ''), 'period': P.号, 'sub': f'读了 {len({m["g"] for m in table.values()})} 个群 {len(table)} 条消息，整理出 {len(items)} 条',
         'people': people, 'editor_note': out.get('editor_note'), 'img_base': os.path.relpath(P.图, OUT) + '/', 'av_base': os.path.relpath(P.头像, OUT) + '/',
-        'periods': [{'n': n, 'label': label(n), 'href': f'../{n}/三栏阅读.html'} for n in periods]}
+        'periods': [{'n': n, 'href': f'../{n}/三栏阅读.html'} for n in periods]}
 data = f'const ITEMS = {json.dumps(items, ensure_ascii=False)};\nconst META = {json.dumps(meta, ensure_ascii=False)};'.replace('</', '<\\/')   # 聊天原文里的 </script> 会提前结束脚本
 
 # 今日交流：私聊内容，单独写 今日交流.js；没跑今日交流（或配置里关了）就不写，页面上整块不显示

@@ -281,7 +281,7 @@
     <check>OpenAI 未官宣 6.3、Anthropic 无 5.6；能查到的 Theo 公开差评实为 11 月针对 6.2，贬 6.3 原帖未查到。</check>
   </checks>
 </topic>
-<roster>P001 | display=周末读书人 | P008 | display=青山 | P009 | display=🐼 | P011 | display=- | P012 | display=Nova | P018 | display=Orion | P019 | display=半夏 | P034 | display=Wenqi</roster>
+<roster>P001 | display=周末读书人 | P008 | display=青山 | P009 | display=🐼 | P011 | display=- | P012 | display=Nova | P018 | display=Kepler | P019 | display=半夏 | P034 | display=Wenqi</roster>
     </input_snippet>
 
     <bad_output>
@@ -349,7 +349,7 @@
     <check>「jev 每月送 5 美元」查无出处，公开报道仅说新注册账号一次性送 5 美元。</check>
   </checks>
 </topic>
-<roster>P004 | display=小满 | P008 | display=青山 | P011 | display=- | P018 | display=Orion | P037 | display=七七</roster>
+<roster>P004 | display=小满 | P008 | display=青山 | P011 | display=- | P018 | display=Kepler | P037 | display=七七</roster>
     </input_snippet>
 
     <bad_output>

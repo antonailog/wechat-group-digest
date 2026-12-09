@@ -38,11 +38,15 @@ if wf.exists() and (读(wf)['start'], 读(wf)['end']) != (START, END):
 if 问题 := 自检(需要tracememo=not wf.exists()):
     sys.exit('开跑前自检没过：\n- ' + '\n- '.join(问题))
 LOCK = open(P.根 / '.running', 'w')
-try:
-    fcntl.flock(LOCK, fcntl.LOCK_EX | fcntl.LOCK_NB)
-except BlockingIOError:
-    print(f'{DAY} 已经有一份在跑，这次不跑')
-    sys.exit(75)
+for 次 in range(4):   # 本机阅读网站看「在跑没有」时会瞬间拿一下共享锁，撞上了就过一会儿再试
+    try:
+        fcntl.flock(LOCK, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        break
+    except BlockingIOError:
+        if 次 == 3:
+            print(f'{DAY} 已经有一份在跑，这次不跑')
+            sys.exit(75)
+        time.sleep(0.5)
 LOGF = P.根 / '运行记录.json'
 log = {'期号': DAY, '时间窗': [START, END], '开始': time.strftime('%Y-%m-%d %H:%M:%S'), '步骤': []}
 

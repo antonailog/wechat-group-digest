@@ -1,4 +1,4 @@
-"""定时出早报、晚报：launchd 每 10 分钟叫它一次（Mac 从睡眠醒来也会马上叫一次），它按配置里的时区和时刻看该出的期出了没有，没出就跑 跑一期，跑完在浏览器打开三栏页。
+"""定时出早报、晚报：launchd 每 10 分钟叫它一次（Mac 从睡眠醒来也会马上叫一次），它按配置里的时区和时刻看该出的期出了没有，没出就跑 跑一期，跑完在浏览器打开三栏页（本机阅读网站开着就打开网站上的这一期）。
 
 早报 <年月日>早：前一天晚报时刻到当天早报时刻；晚报 <年月日>晚：当天早报时刻到晚报时刻（时刻在配置 [时间] 里）。
 - 只补最近两期：睡了一整天，醒来也只补最近的一期早报和一期晚报；配置里「起始」之前的不补。
@@ -14,6 +14,8 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -93,7 +95,17 @@ def main():
             if st['次数'] >= len(WAIT):
                 notify(f'{name} 试了 {len(WAIT)} 次都没跑成，看 {数据}/期/{name}/运行记录.json')
     if opened:
-        subprocess.run(['open', str(opened)])
+        subprocess.run(['open', 网页(opened.parent.name) or str(opened)])
+
+
+def 网页(name):
+    """本机阅读网站（页面/服务.py）开着就给这一期的网址，没开给 None。"""
+    url = f'http://127.0.0.1:{CFG.get("网页", {}).get("端口", 4360)}/'
+    try:
+        urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url + 'api/' + urllib.parse.quote('期'), timeout=3).close()   # 本机地址不走代理
+    except OSError:
+        return None
+    return url + urllib.parse.quote(f'期/{name}/')
 
 
 if __name__ == '__main__':

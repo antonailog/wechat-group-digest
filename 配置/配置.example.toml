@@ -34,5 +34,8 @@ claude = "claude"               # Claude Code 命令行（联网核对用），�
 "标识" = "local.qunliao-digest"   # launchd 任务名
 "日志" = "~/Library/Logs/qunliao-digest.log"
 
+["网页"]
+"端口" = 4360                     # 本机阅读网站 http://127.0.0.1:4360/ ：往期列表和每期三栏页，只对本机开放
+
 ["网络"]
 "代理" = ""                       # 调 Gemini、Claude、下头像要走代理就写，比如 "http://127.0.0.1:7890"；不用就留空。手动跑和定时跑都用它
