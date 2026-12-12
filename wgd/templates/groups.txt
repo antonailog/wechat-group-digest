@@ -1,0 +1,4 @@
+# 要读哪些群：一行一个「wxid@chatroom<Tab>群名」，# 开头是注释。
+# 不知道 wxid 的话，跑 wgd groups 列出最近有消息的群，把想读的行贴进来。
+# 12345678901@chatroom	某某 AI 交流群
+# 23456789012@chatroom	某某开发者群

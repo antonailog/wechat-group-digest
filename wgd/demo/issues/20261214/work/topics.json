@@ -1,0 +1,682 @@
+{
+ "topics": [
+  {
+   "topic_id": "t01",
+   "headline": "Nimbus 答疑更新：12-15 下午 4 点前转年付算「已是年付」",
+   "topic_summary": "Nimbus 答疑更新：12-15 下午 4 点前转年付算「已是年付」。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G04-2001",
+    "G04-2002",
+    "G04-2003",
+    "G04-2004",
+    "G04-2005",
+    "G04-2006",
+    "G04-2007"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t02",
+   "headline": "转不转年付的两种想法",
+   "topic_summary": "转不转年付的两种想法。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G01-2005",
+    "G01-2006",
+    "G01-2007",
+    "G01-2008",
+    "G01-2009",
+    "G01-2010"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t03",
+   "headline": "重度用户算账后转了 Max 年付",
+   "topic_summary": "重度用户算账后转了 Max 年付。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G02-2008",
+    "G02-2009",
+    "G02-2010",
+    "G02-2011",
+    "G02-2012",
+    "G02-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t04",
+   "headline": "Pavo Pay 税务信息表 12-20 截止",
+   "topic_summary": "Pavo Pay 税务信息表 12-20 截止。",
+   "section": "风险与变动",
+   "msg_type": "政策/财税/合规",
+   "msg_ids": [
+    "G03-2003",
+    "G03-2004",
+    "G03-2005",
+    "G03-2006",
+    "G03-2007",
+    "G03-2008",
+    "G03-2009",
+    "G03-2010"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t05",
+   "headline": "去年填过税表的今年也要重新确认",
+   "topic_summary": "去年填过税表的今年也要重新确认。",
+   "section": "风险与变动",
+   "msg_type": "政策/财税/合规",
+   "msg_ids": [
+    "G01-2011",
+    "G01-2012",
+    "G01-2013",
+    "G01-2014",
+    "G01-2015"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t06",
+   "headline": "渡口公告 12-16 起停止新充值",
+   "topic_summary": "渡口公告称上游政策调整、无法保证稳定供应；12 月 31 日前可在后台申请原路退款，称 7 个工作日到账。",
+   "section": "风险与变动",
+   "msg_type": "服务异动/故障",
+   "msg_ids": [
+    "G04-2017",
+    "G04-2018",
+    "G04-2019",
+    "G04-2020",
+    "G04-2021",
+    "G04-2022",
+    "G04-2023",
+    "G04-2024"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t07",
+   "headline": "青杉黑客松开始报名",
+   "topic_summary": "12-17 周四截止，青杉黑客松报名（12-19 至 20，杭州），扫海报填表，每队 1~4 人。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G02-2003",
+    "G02-2004",
+    "G02-2005",
+    "G02-2006",
+    "G02-2007"
+   ],
+   "selected_images": [
+    {
+     "file": "qingshan-hackathon.jpg",
+     "msg_id": "G02-2004"
+    }
+   ]
+  },
+  {
+   "topic_id": "t08",
+   "headline": "Kite 社区线上答疑",
+   "topic_summary": "12-18 周五 20:00，Kite 社区线上答疑：并行怎么配，语音房间链接见群公告。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G09-2013",
+    "G09-2014",
+    "G09-2015"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t09",
+   "headline": "Nimbus 开发者日上海场加放名额",
+   "topic_summary": "12-15 周二 12:00，Nimbus 开发者日上海场加放 50 个名额，原报名页，先到先得，不审核。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G02-2029",
+    "G02-2030",
+    "G02-2031"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t10",
+   "headline": "杭州独立开发者年终聚",
+   "topic_summary": "12-20 周日 15:00，杭州独立开发者年终聚（滨江），填报名表，AA 80 元，限 30 人。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G01-2023",
+    "G01-2024",
+    "G01-2025"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t11",
+   "headline": "三种走法的月成本估算",
+   "topic_summary": "三种走法的月成本估算。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G02-2018",
+    "G02-2019",
+    "G02-2020",
+    "G02-2021",
+    "G02-2022",
+    "G02-2023",
+    "G02-2024",
+    "G02-2025"
+   ],
+   "selected_images": [
+    {
+     "file": "cost-compare.jpg",
+     "msg_id": "G02-2019"
+    }
+   ]
+  },
+  {
+   "topic_id": "t12",
+   "headline": "改用 API 的日均花费；团队选择留在 Max",
+   "topic_summary": "改用 API 的日均花费；团队选择留在 Max。",
+   "section": "实战与复盘",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G06-2009",
+    "G06-2010",
+    "G06-2011",
+    "G06-2012"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t13",
+   "headline": "日常小活交给 Lumen，难的留给 Nimbus",
+   "topic_summary": "日常小活交给 Lumen，难的留给 Nimbus。",
+   "section": "实战与复盘",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G04-2014",
+    "G04-2015",
+    "G04-2016"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t14",
+   "headline": "夜间并行跑任务的流程",
+   "topic_summary": "夜间并行跑任务的流程。",
+   "section": "实战与复盘",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G09-2001",
+    "G09-2002",
+    "G09-2003",
+    "G09-2004",
+    "G09-2005",
+    "G09-2006"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t15",
+   "headline": "任务书的四段写法",
+   "topic_summary": "任务书的四段写法。",
+   "section": "实战与复盘",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G06-2004",
+    "G06-2005",
+    "G06-2006",
+    "G06-2007",
+    "G06-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t16",
+   "headline": "飞鱼卡公告两个卡段受限；群友总结三条教训",
+   "topic_summary": "飞鱼卡公告两个卡段受限；群友总结三条教训。",
+   "section": "风险与变动",
+   "msg_type": "风控封号",
+   "msg_ids": [
+    "G04-2008",
+    "G04-2009",
+    "G04-2010",
+    "G04-2011",
+    "G04-2012",
+    "G04-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t17",
+   "headline": "合用被停的账号没有恢复，三人各开了 Pro",
+   "topic_summary": "合用被停的账号没有恢复，三人各开了 Pro。",
+   "section": "风险与变动",
+   "msg_type": "风控封号",
+   "msg_ids": [
+    "G09-2009",
+    "G09-2010",
+    "G09-2011",
+    "G09-2012"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t18",
+   "headline": "年终五折促销的后账",
+   "topic_summary": "年终五折促销的后账。",
+   "section": "实战与复盘",
+   "msg_type": "案例/踩坑复盘",
+   "msg_ids": [
+    "G03-2017",
+    "G03-2018",
+    "G03-2019",
+    "G03-2020",
+    "G03-2021",
+    "G03-2022",
+    "G03-2023"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t19",
+   "headline": "五折拉来的用户三个月后剩不到两成",
+   "topic_summary": "五折拉来的用户三个月后剩不到两成。",
+   "section": "实战与复盘",
+   "msg_type": "案例/踩坑复盘",
+   "msg_ids": [
+    "G01-2019",
+    "G01-2020",
+    "G01-2021",
+    "G01-2022"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t20",
+   "headline": "月入三万的一人公司要不要招人",
+   "topic_summary": "月入三万的一人公司要不要招人。",
+   "section": "资料与讨论",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G01-2026",
+    "G01-2027",
+    "G01-2028",
+    "G01-2029",
+    "G01-2030"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t21",
+   "headline": "第一个人该招什么样的",
+   "topic_summary": "第一个人该招什么样的。",
+   "section": "资料与讨论",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G07-2004",
+    "G07-2005",
+    "G07-2006",
+    "G07-2007"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t22",
+   "headline": "Lumen 周三发布会的传闻和官方预告",
+   "topic_summary": "Lumen 周三发布会的传闻和官方预告。",
+   "section": "行业要闻",
+   "msg_type": "模型爆料/传闻",
+   "msg_ids": [
+    "G02-2032",
+    "G02-2033",
+    "G02-2034",
+    "G02-2035",
+    "G02-2036",
+    "G02-2037"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t23",
+   "headline": "Lumen 选这个时间点开发布会",
+   "topic_summary": "Lumen 选这个时间点开发布会。",
+   "section": "行业要闻",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G10-2006",
+    "G10-2007",
+    "G10-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t24",
+   "headline": "新一周要看的三件事；算力股加仓还是减仓",
+   "topic_summary": "一位上周五加了仓，一位减了仓，分歧在于算力紧缺到底利好上游，还是会压垮下游；本周有三个时间点要看。",
+   "section": "宏观与市场",
+   "msg_type": "市场行情",
+   "msg_ids": [
+    "G08-2002",
+    "G08-2003",
+    "G08-2004",
+    "G08-2005",
+    "G08-2006",
+    "G08-2007",
+    "G08-2008",
+    "G08-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t25",
+   "headline": "用语音给 Agent 下指令一周的体验",
+   "topic_summary": "用语音给 Agent 下指令一周的体验。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G05-2003",
+    "G05-2004",
+    "G05-2005",
+    "G05-2006",
+    "G05-2007",
+    "G05-2008",
+    "G05-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t26",
+   "headline": "语音适合讲需求，不适合改代码",
+   "topic_summary": "语音适合讲需求，不适合改代码。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G02-2014",
+    "G02-2015",
+    "G02-2016",
+    "G02-2017"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t27",
+   "headline": "Kite 的每日预算",
+   "topic_summary": "在 kite.toml 里加 daily_budget = 10，当天花到 10 美元自动停，防止死循环烧钱。",
+   "section": "产品与工具",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G09-2007",
+    "G09-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t28",
+   "headline": "渡口的余额在哪退",
+   "topic_summary": "群友解答：后台的「账单 → 申请退款」，只能退回原支付方式，要填充值时的订单号。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G04-2025",
+    "G04-2026"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t29",
+   "headline": "海外用户要发票怎么办",
+   "topic_summary": "群友解答：Pavo Pay 后台的订单详情里可以「生成收据」，填对方公司名和税号，对方报销认这个。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G03-2014",
+    "G03-2015",
+    "G03-2016"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t30",
+   "headline": "Tidy 2.0.1 修了内存占用",
+   "topic_summary": "剪贴板工具 Tidy 把语义索引改成按需加载；群友更新后，多占的内存从约 600M 降到约 150M。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G05-2001",
+    "G05-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t31",
+   "headline": "社区发布 Lumen-Coder 的 4bit 量化版",
+   "topic_summary": "代码模型 Lumen-Coder 的社区打包版，8G 内存能跑；有群友打算拿它给子任务当备用模型。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G06-2002",
+    "G06-2003"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t32",
+   "headline": "开源状态页工具 Beacon",
+   "topic_summary": "一个静态页面加定时检查，不用自己养服务器，适合小产品做服务状态页。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G01-2002",
+    "G01-2003",
+    "G01-2004"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t33",
+   "headline": "截图标注工具圈点",
+   "topic_summary": "买断 38 元，支持长截图和一键打码；群友提醒打码在导出后不可恢复。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G05-2010",
+    "G05-2011",
+    "G05-2012"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t34",
+   "headline": "一人公司记账用什么",
+   "topic_summary": "懂财税的群友的做法：平时用记账工具「账叶」拍收支和票据，每季度交代账报税，约 300 元一季。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G01-2016",
+    "G01-2017",
+    "G01-2018"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t35",
+   "headline": "《慢产品》第 5 章：该砍功能的三个信号",
+   "topic_summary": "读书会领读人的摘要：三个月没人提起、维护成本高过它带来的收入、新用户根本找不到。",
+   "section": "资料与讨论",
+   "msg_type": "深度资料/访谈",
+   "msg_ids": [
+    "G10-2003",
+    "G10-2004",
+    "G10-2005"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t36",
+   "headline": "Nimbus 首席产品官访谈",
+   "topic_summary": "转进群的专访里，他称调整是为了「让重度使用可持续」，明年的重点是长时任务。",
+   "section": "行业要闻",
+   "msg_type": "深度资料/访谈",
+   "msg_ids": [
+    "G02-2001",
+    "G02-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t37",
+   "headline": "AI 编程工具付费用户季度数据",
+   "topic_summary": "调研机构 Meridian 数据的报告标题称环比增长 28%；转进群的只有链接，没有口径说明。",
+   "section": "行业要闻",
+   "msg_type": "榜单/数据",
+   "msg_ids": [
+    "G06-2001"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t38",
+   "headline": "海外应用商店年末暂停审核",
+   "topic_summary": "海外应用商店年末暂停审核。",
+   "section": "行业要闻",
+   "msg_type": "社区切身通知",
+   "msg_ids": [
+    "G03-2001",
+    "G03-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t39",
+   "headline": "要赶年前上架的提交时间",
+   "topic_summary": "要赶年前上架的提交时间。",
+   "section": "行业要闻",
+   "msg_type": "社区切身通知",
+   "msg_ids": [
+    "G01-2001"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t40",
+   "headline": "开源数据库 Basalt 更换许可",
+   "topic_summary": "转发的报道称 Basalt 改用商业源码许可，已发布的旧版本不受影响。",
+   "section": "产品与工具",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G06-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t41",
+   "headline": "Pavo Pay 新增本地钱包支付",
+   "topic_summary": "转发的报道称新增 6 个市场的本地钱包，覆盖东南亚和拉美；未提费率。",
+   "section": "行业要闻",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G03-2024"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t42",
+   "headline": "AI 生成内容标识细则征求意见",
+   "topic_summary": "监管部门就《人工智能生成内容标识细则》公开征求意见，1 月 10 日截止。",
+   "section": "行业要闻",
+   "msg_type": "政策/财税/合规",
+   "msg_ids": [
+    "G10-2001",
+    "G10-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t43",
+   "headline": "Stratus 云上调明年资本开支",
+   "topic_summary": "转发的报道称上调至 450 亿美元，其中七成投向算力。",
+   "section": "宏观与市场",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G08-2001"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t44",
+   "headline": "周日晚上的闲聊",
+   "topic_summary": "几位群友感叹周末结束、明天又要上班。",
+   "section": "资料与讨论",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G07-2008",
+    "G07-2009",
+    "G07-2010",
+    "G07-2011"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t45",
+   "headline": "有人发外链代发广告",
+   "topic_summary": "一条搜索优化外链代发的广告，没有可核实的内容。",
+   "section": "活动与机会",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G03-2011",
+    "G03-2012",
+    "G03-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t46",
+   "headline": "「感觉 Nimbus 这两天变笨了」",
+   "topic_summary": "有人说感觉 Nimbus 变笨了，没有例子也没有对比。",
+   "section": "资料与讨论",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G02-2026",
+    "G02-2027",
+    "G02-2028"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t47",
+   "headline": "周三晚羽毛球约球",
+   "topic_summary": "望京群里约周三晚上打羽毛球。",
+   "section": "资料与讨论",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G07-2001",
+    "G07-2002",
+    "G07-2003"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t48",
+   "headline": "一个已经失效的青杉赠送码",
+   "topic_summary": "有人发青杉的赠送码，说当晚 12 点失效；过了零点有人试了，已经用不了。",
+   "section": "活动与机会",
+   "msg_type": "优惠/福利",
+   "msg_ids": [
+    "G04-2027",
+    "G04-2028",
+    "G04-2029"
+   ],
+   "selected_images": []
+  }
+ ]
+}

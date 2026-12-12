@@ -1,0 +1,55 @@
+# 群聊简报（wgd）的配置。`wgd init` 把这份模板放到 ~/.config/wgd/config.toml，照注释改就行。
+# 相对路径按本文件所在目录算。改完跑 `wgd doctor` 看环境齐不齐。
+
+[paths]
+data_dir = "~/wgd-data"            # 每期的原始消息、中间结果、页面都写在这里，按 issues/<期号>/ 分开。含聊天内容，别放进会同步的地方
+
+[tracememo]
+url = "http://127.0.0.1:6131/api/v1/"            # TraceMemo 设置里打开本机 HTTP API 后的地址
+token_file = "~/.config/tracememo/api-token"     # 把 TraceMemo 给的 API token 存进这个文件（建议 chmod 600），这里只写路径
+
+[groups]
+file = "groups.txt"                # 要读哪些群：一行一个「wxid@chatroom<Tab>群名」。用 `wgd groups` 列出最近的群再挑
+
+[me]
+nicknames = ["你的微信昵称"]        # 你在群里的昵称（可以写几个）：今日交流靠它认出你发的、@你的、引用你的消息
+blocklist = "blocklist.txt"        # 今日交流不读的人：一行一个「wxid<Tab>说明」
+
+[reader]
+# 读者画像：整理、选编、成稿都照它判断什么重要、什么要交代。写成一两句话：做什么的、关心什么、每天用哪些工具。
+profile = "做 AI 方向的创业和独立开发，自己写代码、做产品、做增长，也做个人投资、关心宏观和政策；每天重度用 Claude Code、Codex、Gemini（Antigravity）。"
+# 读者认识的名字：除了这些，别的产品、工具、公司第一次出现时都会交代它是什么
+known_names = ["Claude", "Claude Code", "Codex", "ChatGPT", "GPT", "Gemini", "Antigravity", "Cursor", "Midjourney", "DeepSeek", "OpenAI", "Anthropic", "Google"]
+
+[talk]
+enabled = true                     # 今日交流：你的私聊和群里跟你有关的消息。关掉就不读私聊，页面上也没有这一块
+
+[schedule]
+timezone_hours = 8                 # 期号、时间窗、页面上的时间都按这个时区（北京 = 8）
+run_at = "07:00"                   # 每天这个时刻开跑，一期覆盖前一天这个时刻到当天这个时刻；跑完要四五十分钟，想 8 点看就写 07:00
+start = "2026-01-01 07:00"         # 第一期从这个时刻开始算（不满一天也行），之前的不出。`wgd init` 会填成当时的时间
+label = "local.wgd"                # launchd 任务名
+log = "~/Library/Logs/wgd.log"
+
+[model]
+backend = "agy"                    # 用哪条通道调模型："agy" = Antigravity 命令行（要 Google AI Ultra 订阅）；"api" = 填一个 OpenAI 兼容接口的 key。
+                                   # 群聊消息（开了今日交流还有你的私聊）会发给这条通道背后的服务，选之前确认你接受它的数据政策
+claude = "claude"                  # Claude Code 命令行（联网核对用），不在 PATH 里就写全路径
+verify_model = ""                  # 联网核对用的 Claude 模型，比如 "claude-opus-5-5"；留空就不做联网核对（没装 Claude Code 时）
+
+[model.agy]
+command = "agy"                    # Antigravity 命令行，不在 PATH 里就写全路径
+model = "gemini-4-neon-high"       # 整理、合并、选编、成稿、今日交流、图片抽字都用它
+
+[model.api]
+base_url = "https://api.openai.com/v1"     # 任何兼容 /chat/completions 的接口地址
+key_file = "~/.config/wgd/api-key"         # 把 key 存进这个文件（建议 chmod 600），这里只写路径
+model = ""                                 # 模型名。要能读十几万字的输入、稳定输出 JSON
+vision_model = ""                          # 只有图片抽字这一步用它；留空就用上面那个。成稿时也会给主模型看图，所以主模型最好也能看图
+max_tokens = 0                             # 一次回答最多多少 token；0 = 不指定，用接口的默认值。回答被截断时调大（比如 32000）
+
+[web]
+port = 4360                        # 本机阅读网站 http://127.0.0.1:4360/ ：往期列表和每期三栏页，只对本机开放
+
+[network]
+proxy = ""                         # 调模型、下头像要走代理就写，比如 "http://127.0.0.1:7890"；不用就留空。手动跑和定时跑都用它

@@ -1,0 +1,102 @@
+{
+ "issue": "20261214",
+ "window": [
+  "2026-12-13 07:00",
+  "2026-12-14 07:00"
+ ],
+ "started": "2026-12-14 07:00:02",
+ "steps": [
+  {
+   "name": "导出原始消息",
+   "status": "ok",
+   "seconds": 45,
+   "tail": []
+  },
+  {
+   "name": "下载头像",
+   "status": "ok",
+   "seconds": 14,
+   "tail": []
+  },
+  {
+   "name": "图片抽字",
+   "status": "ok",
+   "seconds": 37,
+   "tail": []
+  },
+  {
+   "name": "预处理",
+   "status": "ok",
+   "seconds": 2,
+   "tail": []
+  },
+  {
+   "name": "切段",
+   "status": "ok",
+   "seconds": 1,
+   "tail": []
+  },
+  {
+   "name": "分段整理",
+   "status": "ok",
+   "seconds": 414,
+   "tail": []
+  },
+  {
+   "name": "合并",
+   "status": "ok",
+   "seconds": 227,
+   "tail": []
+  },
+  {
+   "name": "联网核对",
+   "status": "ok",
+   "seconds": 359,
+   "tail": []
+  },
+  {
+   "name": "组装材料",
+   "status": "ok",
+   "seconds": 2,
+   "tail": []
+  },
+  {
+   "name": "选编",
+   "status": "ok",
+   "seconds": 166,
+   "tail": []
+  },
+  {
+   "name": "成稿",
+   "status": "ok",
+   "seconds": 367,
+   "tail": [
+    "写好 {'leads': 3, 'calendar': 4, 'threads': 8, 'notes': 9, 'news': 7} ；退回后仍不合格 0 [] ；用整理结果顶上的 []"
+   ]
+  },
+  {
+   "name": "今日交流",
+   "status": "ok",
+   "seconds": 103,
+   "tail": []
+  },
+  {
+   "name": "三栏页",
+   "status": "ok",
+   "seconds": 1,
+   "tail": []
+  }
+ ],
+ "finished": "2026-12-14 07:29:09",
+ "result": {
+  "items": 31,
+  "leads": 3,
+  "calendar": 4,
+  "threads": 8,
+  "notes": 9,
+  "news": 7,
+  "dropped": 5,
+  "fallback": [],
+  "problems_left": 0
+ }
+}

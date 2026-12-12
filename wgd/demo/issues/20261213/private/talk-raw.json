@@ -1,0 +1,189 @@
+{
+ "window": "12-12 07:00~12-13 07:00",
+ "excluded": "不读名单里的人；公众号和系统会话",
+ "private": [
+  {
+   "name": "Kevin",
+   "context_before": [
+    {
+     "time": "12-11 16:58",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "行，周末看完给你写意见"
+    }
+   ],
+   "messages": [
+    {
+     "time": "12-12 11:20",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "落地页看完了，三条意见写在文档里发你了。最要紧的一条：首屏那句话没说清是给谁用的",
+     "id": "m1"
+    },
+    {
+     "time": "12-12 11:41",
+     "me": false,
+     "sender": "Kevin",
+     "type": "普通文本",
+     "text": "看到了，太具体了，我今晚就改",
+     "id": "m2"
+    },
+    {
+     "time": "12-12 20:40",
+     "me": false,
+     "sender": "Kevin",
+     "type": "普通文本",
+     "text": "对了，付费墙你觉得放注册后，还是让人先用几次再弹？群里的测试我有点拿不准",
+     "id": "m3"
+    }
+   ]
+  },
+  {
+   "name": "Hugo",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-12 15:42",
+     "me": false,
+     "sender": "Hugo",
+     "type": "普通文本",
+     "text": "0.9.1 刚发。能帮我在你那个大仓库上跑一遍清理相关的用例吗？想确认真的不会再删东西",
+     "id": "m4"
+    },
+    {
+     "time": "12-12 15:50",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "可以，今晚跑完把日志发你",
+     "id": "m5"
+    },
+    {
+     "time": "12-12 15:51",
+     "me": false,
+     "sender": "Hugo",
+     "type": "普通文本",
+     "text": "好，多谢",
+     "id": "m6"
+    }
+   ]
+  },
+  {
+   "name": "Nora",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-12 17:05",
+     "me": false,
+     "sender": "Nora",
+     "type": "普通文本",
+     "text": "提醒一下，Pavo 的税务信息表 12 月 20 日前要交，你上次说还没填",
+     "id": "m7"
+    },
+    {
+     "time": "12-12 17:30",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "记着呢，周一填",
+     "id": "m8"
+    },
+    {
+     "time": "12-12 17:31",
+     "me": false,
+     "sender": "Nora",
+     "type": "普通文本",
+     "text": "好，逾期会停打款，别拖",
+     "id": "m9"
+    }
+   ]
+  },
+  {
+   "name": "老秦",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-12 20:10",
+     "me": false,
+     "sender": "老秦",
+     "type": "普通文本",
+     "text": "你认识靠谱的前端兼职吗？每周 10 小时左右，做后台页面",
+     "id": "m10"
+    },
+    {
+     "time": "12-12 20:11",
+     "me": false,
+     "sender": "老秦",
+     "type": "普通文本",
+     "text": "预算每小时 200，能长期最好",
+     "id": "m11"
+    }
+   ]
+  },
+  {
+   "name": "阿北",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-12 18:20",
+     "me": false,
+     "sender": "阿北",
+     "type": "普通文本",
+     "text": "今天聚会的合影发你了，下次还来啊",
+     "id": "m12"
+    },
+    {
+     "time": "12-12 18:45",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "收到。下次我带两个朋友",
+     "id": "m13"
+    },
+    {
+     "time": "12-12 18:46",
+     "me": false,
+     "sender": "阿北",
+     "type": "普通文本",
+     "text": "行，1 月第二个周六",
+     "id": "m14"
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "Kite 中文用户群",
+   "messages": [
+    {
+     "time": "12-12 09:12",
+     "me": false,
+     "sender": "Finn",
+     "type": "普通文本",
+     "text": "@阿树 你昨天也升 0.9 了吧，快看下有没有丢文件",
+     "id": "m15",
+     "context_before": [
+      {
+       "time": "12-12 08:52",
+       "me": false,
+       "sender": "Hugo",
+       "type": "普通文本",
+       "text": "查到了。0.9.0 的自动清理默认是开的，会把未跟踪的文件删掉"
+      }
+     ]
+    },
+    {
+     "time": "12-12 09:20",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "看了，丢了一个本地配置，还好有备份。已经关掉自动清理",
+     "id": "m16",
+     "context_before": []
+    }
+   ]
+  }
+ ]
+}

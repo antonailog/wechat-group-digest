@@ -1,8 +1,11 @@
-# 个人配置和名单：含群 wxid、群名、要屏蔽的人，只留本机（仓库里只放 *.example.*）
-配置/配置.toml
-配置/选群.txt
-配置/不读名单.txt
-# 运行数据：聊天原文、图片、头像、私聊，绝不进仓库
-数据/
+# 运行数据（聊天原文、图片、头像、私聊）和个人配置都不在仓库里：
+# 配置在 ~/.config/wgd/，数据在配置的 paths.data_dir。这里只挡开发时的产物。
 __pycache__/
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
 .DS_Store

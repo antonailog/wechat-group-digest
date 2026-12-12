@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>群聊简报</title>
+<style>
+  /* 三栏阅读页：左栏条目列表、中栏一条的正文、右栏群聊原话，栏宽可拖。布局参考 ShadcnStore 的 Inspector 应用外壳（自己用原生 JS/CSS 写的，没用它的代码）。
+     配色是中性冷灰，不用纯白、不常驻滚动条；强调色只有蓝（链接、焦点）、红（头条）、橙（有出入）。 */
+  :root { --bg:#f2f3f5; --list:#f6f7f9; --detail:#fcfcfd; --chat:#eff1f4; --line:#e4e6ea; --ink:#1d2129; --body:#43474f; --mute:#8a8f98; --sel:#e4e7ec; --hover:#eceef2; --acc:#2563eb; --must:#cf2f38; --warn:#c2410c; --field:#ffffff; --pill:#eceef1;
+          --sans:-apple-system,"PingFang SC","Helvetica Neue",sans-serif; --serif:"Songti SC","Noto Serif SC",Georgia,serif; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; overflow:hidden; }
+  body { background:var(--bg); color:var(--ink); font:14px/1.6 var(--sans); }
+  button { font:inherit; color:inherit; }
+  /* 滚动条：平时看不见，鼠标移进这一栏才浮出一道细条 */
+  .sc { overflow-y:auto; scrollbar-width:thin; scrollbar-color:transparent transparent; overscroll-behavior:contain; }
+  .sc:hover { scrollbar-color:rgba(30,35,45,.22) transparent; }
+
+  .shell { display:flex; height:100vh; }
+  .panes { display:flex; flex:1; min-width:0; max-width:1680px; margin:0 auto; }   /* 大屏上整体限宽居中 */
+  .pane { height:100%; min-width:0; display:flex; flex-direction:column; }
+  .handle { position:relative; width:1px; flex:none; background:var(--line); cursor:col-resize; display:flex; align-items:center; justify-content:center; }
+  .handle::before { content:""; position:absolute; inset:0 -6px; z-index:1; }
+  .handle span { width:3px; height:28px; border-radius:3px; background:var(--line); z-index:2; transition:background .15s; }
+  .handle:hover span, .handle.drag span { background:var(--mute); }
+
+  /* 左：列表 */
+  .list { background:var(--list); }
+  .lh { flex:none; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .badge { display:inline-flex; min-width:24px; height:20px; padding:0 6px; align-items:center; justify-content:center; border-radius:10px; background:var(--sel); color:var(--mute); font-size:11px; font-weight:500; }
+  .lh .row { display:flex; gap:8px; margin-top:10px; }
+  .lh input { flex:1; min-width:0; height:32px; border:1px solid var(--line); border-radius:7px; background:var(--field); padding:0 10px; font:13px var(--sans); color:var(--ink); outline:none; }
+  .lh input:focus { border-color:#b9c3d3; box-shadow:0 0 0 3px rgba(37,99,235,.14); }
+  .seg { display:flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; flex:none; }
+  .seg button { border:0; background:var(--field); padding:0 10px; height:30px; font-size:12.5px; cursor:pointer; color:var(--mute); }
+  .seg button.on { background:var(--sel); color:var(--ink); font-weight:600; }
+  .lb { flex:1; padding:6px 8px 40px; outline:none; }
+  .gh2 { margin:12px 6px 4px; font:600 11.5px/1.3 var(--sans); color:var(--mute); letter-spacing:.5px; display:flex; justify-content:space-between; }
+  .gh2.must { color:var(--must); }
+  .it { display:block; width:100%; border:0; background:none; text-align:left; cursor:pointer; border-radius:8px; padding:9px 10px; }
+  .it:hover { background:var(--hover); }
+  .it.on { background:var(--sel); }
+  /* 左栏一律单行标题：完整条目粗一档，短条目常规字重，读过的变灰 */
+  .it .tt { display:block; font-size:14px; font-weight:600; line-height:1.5; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .it.short .tt { font-weight:400; color:var(--body); }
+  .it.read .tt { color:#a0a3ab; }
+  .it.on .tt { color:var(--ink); }
+  .empty { padding:40px 0; text-align:center; color:var(--mute); font-size:12.5px; }
+
+  /* 中：详情 */
+  .detail { background:var(--detail); }
+  .dh { flex:none; height:48px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 20px; border-bottom:1px solid var(--line); }
+  .dh .crumb { min-width:0; font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dh .crumb b { color:var(--ink); font-weight:600; }
+  .nav { display:flex; align-items:center; gap:4px; flex:none; font-size:12px; color:var(--mute); }
+  .nav button { width:28px; height:28px; border:0; border-radius:7px; background:none; cursor:pointer; color:var(--body); font-size:14px; }
+  .nav button:hover { background:var(--hover); }
+  .nav button:disabled { opacity:.35; cursor:default; }
+  .db { flex:1; }
+  /* 中栏排版：只用苹方；行高 1.7；颜色只用 ink、body、mute 三档 */
+  .art { max-width:700px; margin:0 auto; padding:28px 40px 56px; font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  .kick { margin:0; font-size:12.5px; color:var(--mute); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+  .kick .sec { color:var(--body); font-weight:600; }
+  .art h1 { margin:8px 0 0; font:600 22px/1.45 var(--sans); color:var(--ink); letter-spacing:.2px; }
+  .art b { color:var(--ink); font-weight:600; }
+  .art h3 { margin:22px 0 6px; font-size:12.5px; font-weight:600; color:var(--mute); }
+  .art ul { margin:0; padding-left:18px; font-size:15px; line-height:1.7; color:var(--body); }
+  .art li { margin:3px 0; }
+  .art li::marker { color:#b4b9c2; }
+  /* 昵称：中性灰底的方角小标签，对比度故意压淡，不抢正文 */
+  .lks a { display:block; padding:6px 0; color:var(--body); text-decoration:none; font-size:15px; border-bottom:1px solid var(--line); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lks a:hover { color:var(--acc); }
+
+  /* 右：群聊原话（检查器那一栏） */
+  .chat { background:var(--chat); }
+  .ch { flex:none; height:48px; display:flex; flex-direction:column; justify-content:center; padding:0 16px; border-bottom:1px solid var(--line); }
+  .ch b { font-size:13.5px; font-weight:600; }
+  .ch > span { font-size:11.5px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cb { flex:1; padding:0 14px 30px; font-size:13.5px; line-height:1.6; }
+  .gh { position:sticky; top:0; z-index:1; background:var(--chat); padding:10px 0 4px; text-align:center; }
+  /* 群名标签：一眼看出这段话是哪个群说的 */
+  .gts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .gt { display:inline-flex; align-items:center; gap:6px; max-width:100%; padding:4px 10px 4px 6px; border-radius:7px; background:#eff1f5; color:#3a3f4b; font-size:13.5px; font-weight:600; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gt::before { content:"群"; flex:none; font-size:11px; font-weight:700; color:#fff; background:#9aa1b0; border-radius:4px; padding:0 4px; line-height:18px; }
+  .bb { display:flex; gap:8px; margin:9px 0; }
+  .av { width:28px; height:28px; border-radius:7px; color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; flex:none; object-fit:cover; }
+  .who { color:var(--mute); font-size:11.5px; } .who span { margin-left:6px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; }
+  .bub { background:#fff; border-radius:9px; border-top-left-radius:3px; padding:6px 10px; white-space:pre-wrap; word-break:break-word; display:inline-block; max-width:100%; color:var(--ink); box-shadow:0 1px 0 rgba(0,0,0,.04); }
+  .bub img { max-width:200px; max-height:220px; border-radius:6px; display:block; cursor:zoom-in; }
+  .qq { color:var(--mute); font-size:11.5px; background:#e3e6ea; border-radius:4px; padding:2px 6px; margin-top:3px; }
+  .lk2 { display:block; color:inherit; text-decoration:none; border:1px solid var(--line); border-radius:6px; padding:4px 8px; margin-top:4px; background:var(--field); }
+  /* 大图：淡入淡出 0.18 秒 */
+  #big { position:fixed; inset:0; background:rgba(0,0,0,.78); display:flex; align-items:center; justify-content:center; z-index:60; cursor:zoom-out; opacity:0; visibility:hidden; transition:opacity .18s ease, visibility .18s; }
+  #big.on { opacity:1; visibility:visible; }
+  #big img { max-width:90vw; max-height:90vh; transform:scale(.97); transition:transform .18s ease; } #big.on img { transform:none; }
+
+  /* ===== 中栏正文和今日总览共用：小标题不带图标和计数；正文栏最宽 800，一句话 40 字一行放得下 ===== */
+  .art.nw2 { max-width:800px; }
+  .nw2 .sl { margin:30px 0 8px; font-size:13px; font-weight:600; color:var(--mute); letter-spacing:.5px; }
+  /* 今日总览：头条用通知中心那种行（图标 + 标题一行 + 右侧时间 + 两行摘要） */
+  .hm h1 { margin:0; font-size:28px; font-weight:800; line-height:1.35; color:var(--ink); }
+  .hm .hsub { margin:6px 0 0; font-size:13.5px; color:var(--mute); }
+  .hm .lede { margin:22px 0 0; font-size:17px; line-height:1.9; color:var(--ink); }
+  .hm .sl { margin:34px 0 10px; font-size:13px; font-weight:600; color:var(--mute); letter-spacing:.5px; }
+  .hm .none { color:var(--mute); font-size:14.5px; margin:0; }
+  .hav { flex:none; width:36px; height:36px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:600; object-fit:cover; }
+  .hav.grp { background:#e4e7ee; color:#5b6475; font-size:13px; }
+  /* 头条：标题前一个 16 的红色提醒小图标 */
+  .hA .ln.mr { gap:10px; } .mi { flex:none; width:16px; height:16px; margin-top:4px; fill:none; stroke:var(--must,#cf2f38); stroke-width:2.2; stroke-linecap:round; }
+  .acts { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+  .act { display:flex; gap:8px; align-items:baseline; font-size:14.5px; line-height:1.6; color:var(--ink); }
+  .act i { flex:none; width:13px; height:13px; border:1.5px solid #aeb4bf; border-radius:4px; transform:translateY(2px); }
+  .act.waiting i { border-color:#d9474f; border-radius:50%; }
+  .l1 { display:flex; align-items:center; gap:8px; min-width:0; }
+  .l1 b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15.5px; font-weight:700; color:var(--ink); }
+  .l1 time { margin-left:auto; flex:none; font-size:12.5px; color:var(--mute); font-variant-numeric:tabular-nums; }
+  /* A */
+  .hA .ls { margin:0 -12px; }
+  .hA .ln { display:flex; gap:14px; width:100%; text-align:left; border:0; background:none; padding:12px; border-radius:12px; cursor:pointer; font:inherit; }
+  .hA .ln:hover { background:var(--hover); } .hA .ln.on { background:var(--sel); }
+  .hA .hb { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .hA .l2 { font-size:14.5px; line-height:1.65; color:var(--body); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  /* ===== 中栏正文：一句话、核实结论、要点和群里说（卡片框表格）、两种看法、图片、链接 ===== */
+  .nw .one { margin:10px 0 0; font-size:17px; font-weight:500; line-height:1.65; color:var(--ink); }
+  .nw .ver { margin:22px 0 0; display:flex; gap:10px; padding:10px 12px; border-radius:10px; background:#fff6ef; font-size:14px; line-height:1.6; color:var(--body); }
+  .nw .ver b { color:var(--orange,#c2410c); flex:none; }
+  .nw .ver.self { background:#f3f4f7; } .nw .ver.self b { color:var(--body); }
+  .nw .one + .ver { margin-top:12px; }
+  .nw .strip { display:flex; gap:8px; }
+  .nw .strip img { width:88px; height:88px; object-fit:cover; object-position:top; border-radius:10px; border:1px solid var(--line); cursor:zoom-in; }
+  .nw .strip .more { width:88px; height:88px; border-radius:10px; border:1px dashed var(--line); display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:13px; }
+  .gt.pv::before { content:"私"; }
+  .bb.ctx { opacity:.55; } .bb.hit .bub { background:var(--blue-soft,#eef3ff); box-shadow:0 0 0 1px #c9d8fb; }
+  .it.homeit .tt { color:var(--ink); }
+  .lks a .dom { margin-left:8px; font-size:12.5px; color:var(--mute); }
+  /* ===== 正文卡片框表格、今日交流折叠摘要 ===== */
+  /* A 卡片框表格：照 Coss UI CardFrame（外框 16 圆角、浅灰底、6 内边距；单元格白底、细线、四角 12 圆角） */
+  .cf { margin-top:18px; border:1px solid var(--line); border-radius:16px; background:rgba(244,244,245,.6); padding:6px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .cf table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; }
+  .cf th { height:36px; padding:0 12px; text-align:left; white-space:nowrap; font-size:12.5px; font-weight:500; color:var(--mute); }
+  .cf th.k, .cf td.k { width:4.6em; }
+  .cf td { background:#fff; padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; font-size:15px; line-height:1.7; color:var(--body); }
+  .cf td.k { color:var(--ink); font-weight:600; }
+  .cf tbody tr td:first-child { border-left:1px solid var(--line); } .cf tbody tr td:last-child { border-right:1px solid var(--line); }
+  .cf tbody tr:first-child td { border-top:1px solid var(--line); }
+  .cf tbody tr:first-child td:first-child { border-top-left-radius:12px; } .cf tbody tr:first-child td:last-child { border-top-right-radius:12px; }
+  .cf tbody tr:last-child td:first-child { border-bottom-left-radius:12px; } .cf tbody tr:last-child td:last-child { border-bottom-right-radius:12px; }
+  .cf tbody tr:hover td { background:#f8f8f9; }
+  /* 今日交流 A 折叠摘要：照 ecomcn Summary-Row Accordion（行高 56、右侧一行预览、展开后正文最多一屏宽） */
+  .ta { border-top:1px solid var(--line); }
+  .tai { border-bottom:1px solid var(--line); }
+  .tai summary { list-style:none; display:flex; align-items:center; gap:12px; padding:12px 2px; cursor:pointer; }
+  .tai summary::-webkit-details-marker { display:none; }
+  .tai summary .hav { width:28px; height:28px; border-radius:8px; font-size:12px; }
+  .tai summary b { flex:none; max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:600; color:var(--ink); }
+  .tai .pv { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; color:var(--mute); }
+  .tai em { flex:none; font-style:normal; font-size:12px; color:var(--acc); background:var(--blue-soft,#eef3ff); border-radius:6px; padding:1px 7px; }
+  .tai .chev { flex:none; width:8px; height:8px; border-right:1.5px solid var(--mute); border-bottom:1.5px solid var(--mute); transform:rotate(45deg); margin:0 6px 4px 0; transition:transform .6s var(--spring, ease); }
+  .tai[open]:not(.closing) .chev { transform:rotate(225deg); margin-bottom:-2px; } .tai[open]:not(.closing) .pv { visibility:hidden; }
+  .tab { padding:0 2px 16px 40px; overflow:hidden; } .tab p { margin:0; font-size:15px; line-height:1.75; color:var(--body); }
+  /* 快讯页、右栏连发合并 */
+  .fls { margin:18px -12px 0; }
+  .fi { display:block; width:100%; text-align:left; border:0; background:none; border-radius:12px; padding:11px 12px; cursor:pointer; font:inherit; }
+  .fi:hover { background:var(--hover); } .fi.on { background:var(--sel); }
+  .fi b { display:block; font-size:15.5px; font-weight:700; line-height:1.5; color:var(--ink); }
+  .fi span { display:block; margin-top:2px; font-size:14.5px; line-height:1.65; color:var(--body); }
+  .fi.read:not(.on) b { color:#6e6e76; }
+  .bb.cont { margin-top:-5px; } .av.sp { visibility:hidden; }
+
+  /* ===== 晨昏主题（12-09 用户定）：和首页同一套底色；三块面板半透明，浮在有光晕和细颗粒的底上。
+     标题、期名、报头数字用宋体（--tf），正文、表格、原话仍是苹方 ===== */
+  body.tw { --bg:#f5f2ef; --panel:rgba(255,255,255,.62); --panel-b:rgba(255,255,255,.75); --line:rgba(70,50,40,.10); --ink:#1f1d26; --body:#4a4754; --mute:#837d8e;
+    --sel:rgba(109,91,208,.11); --hover:rgba(31,29,38,.045); --acc:#6d5bd0; --must:#e0453c; --field:rgba(255,255,255,.78); --list:transparent; --detail:transparent; --chat:transparent;
+    --cell:rgba(255,255,255,.82); --cellh:#fff; --frame:rgba(255,255,255,.35); --nick-bg:rgba(31,29,38,.06); --nick:#6b6676; --gt-bg:rgba(31,29,38,.06); --gt-solid:#f4f0ee; --gt:#3a3646; --bub:#fff; --qq:rgba(31,29,38,.06);
+    --ver:#fff0e4; --ver-self:rgba(31,29,38,.05); --up:#16794c; --down:#c0392b; --read:#a9a4b3; --shadow:0 24px 60px -36px rgba(70,40,90,.40);
+    --g1:rgba(255,186,140,.50); --g2:rgba(130,120,240,.26); --g3:rgba(255,222,200,.40); --grain:multiply;
+    --c1:#e0453c; --c2:#f08c2e; --c3:#d9a521; --c4:#3fa37c; --c5:#3d8fd1; --c6:#6d5bd0; --c7:#a49fb0; --tf:"Songti SC","Noto Serif SC",Georgia,serif;
+    background:var(--bg); }
+  body.tw::before { content:""; position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(60vw 55vh at 6% -8%, var(--g1), transparent 70%), radial-gradient(55vw 60vh at 100% 108%, var(--g2), transparent 70%), radial-gradient(40vw 40vh at 72% 12%, var(--g3), transparent 70%); }
+  body.tw::after { content:""; position:fixed; inset:0; pointer-events:none; opacity:.32; mix-blend-mode:var(--grain);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  body.tw .shell { position:relative; z-index:1; }
+  body.tw .panes { padding:14px 14px 14px 0; }
+  body.tw .pane { background:var(--panel); border:1px solid var(--panel-b); border-radius:20px; overflow:hidden; box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.35);
+    -webkit-backdrop-filter:blur(26px) saturate(1.3); backdrop-filter:blur(26px) saturate(1.3); }
+  body.tw .handle { width:14px; background:transparent; } body.tw .handle span { background:transparent; } body.tw .handle:hover span, body.tw .handle.drag span { background:var(--mute); }
+  /* 左栏 */
+  body.tw .lh { border:0; padding:20px 16px 8px; }
+  body.tw .badge { background:var(--sel); color:var(--acc); font-weight:700; }
+  body.tw .lh input { background:var(--field); border:1px solid var(--line); border-radius:999px; color:var(--ink); }
+  body.tw .lh input:focus { border-color:var(--acc); box-shadow:0 0 0 3px var(--sel); }
+  body.tw .seg { border:0; border-radius:999px; background:var(--hover); padding:2px; }
+  body.tw .seg button { border-radius:999px; background:transparent; height:28px; } body.tw .seg button.on { background:var(--field); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  body.tw .prog { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:11.5px; color:var(--mute); font-variant-numeric:tabular-nums; }
+  body.tw .prog .pb { flex:1; height:4px; border-radius:4px; background:var(--hover); overflow:hidden; }
+  body.tw .prog .pb i { display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#f3a26b,#8b7cf0); transition:width .5s cubic-bezier(.2,.8,.2,1); }
+  body.tw .gh2 { margin:18px 8px 6px; font-size:12px; font-weight:700; color:var(--ink); letter-spacing:.3px; }
+  body.tw .gh2 span:first-child { display:flex; align-items:center; gap:7px; }
+  body.tw .gh2 span:first-child::before { content:""; width:8px; height:8px; border-radius:3px; background:var(--sc, var(--mute)); }
+  body.tw .gh2.must { color:var(--must); } body.tw .gh2 span:last-child { color:var(--mute); font-weight:500; }
+  body.tw .it { position:relative; border-radius:10px; padding:7px 26px 7px 14px; transition:background .15s; }
+  body.tw .it .tt { font-size:14.5px; }
+  body.tw .it.read .tt { color:var(--read); }
+  body.tw .it.read::after { content:""; position:absolute; right:11px; top:50%; width:5px; height:9px; margin-top:-6px; border:solid var(--read); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  body.tw .it.on { background:var(--sel); } body.tw .it.on .tt { color:var(--ink); }
+  /* 中栏 */
+  body.tw .dh { position:relative; border:0; }
+  body.tw .dh .rp { position:absolute; left:20px; right:20px; bottom:0; height:2px; border-radius:2px; background:var(--hover); overflow:hidden; }
+  body.tw .dh .rp i { display:block; height:100%; width:0; background:linear-gradient(90deg,#f3a26b,#8b7cf0); }
+  body.tw .nav button { color:var(--body); border-radius:9px; } body.tw .nav button:hover { background:var(--hover); }
+  body.tw .kick .sec { display:inline-flex; align-items:center; gap:6px; color:var(--sc, var(--body)); }
+  body.tw .kick .sec::before { content:""; width:8px; height:8px; border-radius:3px; background:var(--sc, var(--mute)); }
+  body.tw .art h1 { font-family:var(--tf); font-size:30px; font-weight:800; line-height:1.4; letter-spacing:.01em; color:var(--ink); }
+  body.tw .nw .one { margin-top:14px; padding-left:14px; border-left:3px solid var(--sc, var(--acc)); font-size:17.5px; line-height:1.75; }
+  body.tw .nw2 .sl, body.tw .hm .sl { color:var(--mute); font-size:12.5px; letter-spacing:1px; }
+  body.tw .cf { background:var(--frame); border-color:var(--line); border-radius:18px; box-shadow:none; }
+  body.tw .cf td { background:var(--cell); border-color:var(--line); color:var(--body); }
+  body.tw .cf td.k { color:var(--ink); }
+  body.tw .cf tbody tr td:first-child, body.tw .cf tbody tr td:last-child, body.tw .cf tbody tr:first-child td { border-color:var(--line); }
+  body.tw .cf tbody tr:hover td { background:var(--cellh); }
+  body.tw .nw .ver { background:var(--ver); border-radius:12px; } body.tw .nw .ver.self { background:var(--ver-self); }
+  body.tw .nw .strip img { width:104px; height:104px; border-radius:14px; border-color:var(--line); transition:transform .25s, box-shadow .25s; }
+  body.tw .nw .strip img:hover { transform:translateY(-3px) rotate(-1deg); box-shadow:0 14px 28px -16px rgba(0,0,0,.5); }
+  body.tw .nw .strip .more { width:104px; height:104px; border-radius:14px; border-color:var(--line); }
+  body.tw .lks a { border-color:var(--line); } body.tw .lks a:hover { color:var(--acc); }
+  body.tw .fi { transition:background .15s; } body.tw .fi.on { background:var(--sel); }   /* 12-09 用户：快讯页高亮也不要左边竖线 */ body.tw .fi.read:not(.on) b { color:var(--read); }
+  /* 今日总览：报头一块（日月、期名、四个数），导读像一段引文 */
+  body.tw .hero { position:relative; padding:8px 0 4px; }
+  body.tw .hero .orb { position:absolute; right:-10px; top:-18px; width:150px; height:150px; border-radius:50%; pointer-events:none; animation:orb 7s ease-in-out infinite;
+    background:radial-gradient(circle at 50% 50%, #ffd59a 0 30%, rgba(255,170,100,.55) 42%, rgba(255,170,100,0) 70%); filter:blur(.3px); }
+  @keyframes orb { 50% { transform:translateY(6px) scale(1.03); } }
+  body.tw .hero .k2 { display:inline-flex; align-items:center; gap:8px; margin:0; font-size:12.5px; font-weight:600; letter-spacing:2px; color:var(--mute); }
+  body.tw .hm h1 { position:relative; margin:10px 0 0; font-family:var(--tf); font-size:40px; font-weight:900; line-height:1.25; letter-spacing:.01em; }
+  body.tw .hero .stats { position:relative; display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:22px; }
+  body.tw .hero .stats div { display:flex; flex-direction:column; }
+  body.tw .hero .stats b { font-family:var(--tf); font-size:30px; font-weight:900; line-height:1; color:var(--ink); font-variant-numeric:tabular-nums; }
+  body.tw .hero .stats span { margin-top:6px; font-size:12px; color:var(--mute); }
+  body.tw .hero .stats .mu b { color:var(--must); }
+  body.tw .hm .lede { position:relative; margin:30px 0 0; padding:20px 22px 20px 56px; border-radius:18px; background:var(--cell); border:1px solid var(--line); font-size:16.5px; line-height:1.95; }
+  body.tw .hm .lede::before { content:"\201C"; position:absolute; left:16px; top:6px; font:900 54px/1 var(--tf); background:linear-gradient(160deg,#f3a26b,#8b7cf0); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  body.tw .hA .ls { margin:0; display:flex; flex-direction:column; gap:8px; }
+  body.tw .hA .ln { background:var(--cell); border:1px solid var(--line); border-radius:14px; padding:13px 14px; transition:transform .2s, box-shadow .2s, background .2s; }
+  body.tw .hA .ln:hover { background:var(--cellh); transform:translateX(3px); box-shadow:0 12px 26px -20px rgba(0,0,0,.45); }
+  body.tw .hav.grp { background:var(--gt-bg); color:var(--gt); }
+  body.tw .act i { border-color:var(--mute); }
+  body.tw .tai em { background:var(--sel); color:var(--acc); }
+  body.tw .ta, body.tw .tai { border-color:var(--line); }
+  /* 右栏 */
+  body.tw .ch { border:0; padding:16px 16px 10px; height:auto; }
+  body.tw .gh { background:none; padding:12px 0 6px; }   /* 12-09 用户：毛玻璃底一坨、割裂；吸顶时只留标签本身 */
+  body.tw .gt { background:var(--gt-solid); color:var(--gt); border-radius:9px; border:1px solid var(--line); }
+  body.tw .gh .gt { box-shadow:0 6px 16px -8px rgba(60,40,80,.35); }
+  body.tw .gt::before { background:linear-gradient(150deg,#f3a26b,#8b7cf0); }
+  body.tw .av { border-radius:9px; }
+  body.tw .bub, body.tw .chat .bub { background:var(--bub); color:var(--ink); border-radius:12px; border-top-left-radius:4px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  body.tw .qq { background:var(--qq); }
+  body.tw .lk2 { display:flex; align-items:center; gap:10px; margin-top:4px; padding:10px 12px; min-width:220px; max-width:300px; border:0; border-radius:14px; color:var(--ink); text-decoration:none;
+    background:linear-gradient(135deg, #fff 0%, #fdf6ef 55%, #f3f0ff 100%); box-shadow:0 0 0 1px rgba(255,255,255,.9) inset, 0 6px 18px -12px rgba(70,40,90,.45); transition:transform .2s, box-shadow .2s; }
+  body.tw a.lk2:hover { transform:translateY(-1px); box-shadow:0 0 0 1px rgba(255,255,255,.9) inset, 0 12px 24px -14px rgba(70,40,90,.55); }
+  body.tw .lk2 .li { flex:none; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:800; box-shadow:0 4px 10px -6px rgba(0,0,0,.4); }
+  body.tw .lk2 .li.gen { background:linear-gradient(150deg,#f3a26b,#8b7cf0); } body.tw .lk2 .li svg { width:17px; height:17px; }
+  body.tw .lk2 .lt { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  body.tw .lk2 .lt b { font-size:13.5px; font-weight:600; line-height:1.45; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  body.tw .lk2 .lt small { font-size:11.5px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.tw .lk2 .go { flex:none; align-self:flex-start; font-style:normal; font-size:13px; color:var(--mute); transition:color .2s, transform .2s; }
+  body.tw a.lk2:hover .go { color:var(--acc); transform:translate(1px,-1px); }
+  body.tw .bub.lkb { padding:0; background:none; box-shadow:none; }   /* 只发了一个链接：不再套一层白气泡 */
+  body.tw .bb.hit .bub { background:var(--bub); box-shadow:0 0 0 1.5px var(--acc), 0 8px 20px -10px var(--acc); }
+
+  /* ===== 左栏顶上的期数导航（12-09 用户：不要竖排的「9 早 / 8 晚」，要能显示日期、快捷跳转的组件）===== */
+  body.tw .shell { padding-left:14px; }
+  body.tw .lh { position:relative; }
+  body.tw .pn-top { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  body.tw .pnav .brand { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--tf); color:#fff; text-decoration:none;
+    background:linear-gradient(150deg,#f3a26b,#6d5bd0 70%,#24204a); box-shadow:0 6px 16px -8px rgba(109,91,208,.7); transition:transform .2s; }
+  body.tw .pnav a.brand:hover { transform:translateY(-1px) rotate(-4deg); }
+  body.tw .pn-name { font:800 14px/1 var(--tf); letter-spacing:.12em; color:var(--mute); }
+  body.tw .ars { display:flex; gap:2px; margin-left:auto; }
+  body.tw .ar { width:28px; height:28px; border:0; border-radius:8px; background:none; color:var(--body); font-size:18px; line-height:1; cursor:pointer; }
+  body.tw .ar:hover:not(:disabled) { background:var(--hover); } body.tw .ar:disabled { opacity:.3; cursor:default; }
+  /* 日期条（12-09 用户选）：一天一格横排，可以横着滑 */
+  body.tw .pn-strip .sh { display:flex; align-items:center; margin-bottom:6px; }
+  body.tw .pn-strip .sh b { font:800 16px/1 var(--tf); }
+  body.tw .days { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding:2px 0 4px; scroll-behavior:smooth; -webkit-mask:linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask:linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+  body.tw .days::-webkit-scrollbar { display:none; }
+  body.tw .dc { flex:none; width:42px; padding:6px 0 7px; border:0; border-radius:12px; background:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:background .2s; }
+  body.tw .dc:hover { background:var(--hover); }
+  body.tw .dc .w { font-size:10.5px; color:var(--mute); }
+  body.tw .dc b { font:800 18px/1.1 var(--tf); color:var(--ink); font-variant-numeric:tabular-nums; }
+  body.tw .dc .dots { display:flex; gap:3px; } body.tw .dc .dots i { width:5px; height:5px; border-radius:50%; background:var(--line); }
+  body.tw .dc .dots i.m { background:#f2a05e; } body.tw .dc .dots i.e { background:#7b6fe0; }
+  body.tw .dc.on { background:linear-gradient(170deg,#fff3e6,#efe9ff); box-shadow:0 0 0 1px var(--panel-b), 0 8px 18px -12px rgba(80,50,120,.6); }
+  body.tw .prog .badge { margin-left:2px; }
+  /* ===== 目录行（12-09 用户定）：前面一个小方块放这条的类型图标（栏目色），后面标题；选中时方块变实心，左边不要竖线 ===== */
+  body.tw .it .tx { display:block; min-width:0; flex:1; }
+  body.tw .it { display:flex; align-items:center; gap:10px; padding-left:10px; }
+  body.tw .it .th { flex:none; position:relative; display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:10px;
+    background:color-mix(in srgb, var(--sc) 12%, transparent); color:var(--sc); transition:background .2s, color .2s, transform .2s; }
+  body.tw .it:hover .th { transform:scale(1.06); }
+  body.tw .it.on .th { background:var(--sc); color:#fff; box-shadow:0 6px 14px -6px var(--sc); }
+  body.tw .it.read:not(.on) .th { filter:grayscale(1); opacity:.45; }
+  body.tw .it .th svg { display:block; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  body.tw .it.homeit { padding-left:14px; }
+  /* 只看某个群：左栏顶上一个可关掉的标签 */
+  body.tw .gfc { display:flex; align-items:center; gap:6px; margin:10px 6px 0; padding:6px 8px 6px 12px; border-radius:10px; background:var(--sel); font-size:12.5px; color:var(--body); }
+  body.tw .gfc b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
+  body.tw .gfc button { margin-left:auto; flex:none; width:22px; height:22px; border:0; border-radius:6px; background:none; cursor:pointer; color:var(--mute); font-size:15px; } body.tw .gfc button:hover { background:var(--hover); }
+  /* 今日总览时的右栏：各群热度榜，点一个群，左栏只看这个群的条目（12-09 用户定） */
+  body.tw .rk { display:flex; flex-direction:column; gap:2px; padding-top:4px; }
+  body.tw .rk button { display:grid; grid-template-columns:1fr auto; gap:6px 10px; align-items:center; width:100%; padding:9px 10px; border:0; border-radius:12px; background:none; text-align:left; cursor:pointer; font:inherit; }
+  body.tw .rk button:hover { background:var(--hover); } body.tw .rk button.on { background:var(--sel); }
+  body.tw .rk .gn { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; font-weight:600; color:var(--ink); }
+  body.tw .rk .gc { font-size:12px; color:var(--mute); font-variant-numeric:tabular-nums; }
+  body.tw .rk .gb { grid-column:1 / 3; height:4px; border-radius:4px; background:var(--hover); overflow:hidden; }
+  body.tw .rk .gb i { display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#f3a26b,#8b7cf0); }
+  @media (prefers-reduced-motion:reduce) { body.tw .hero .orb { animation:none; } }
+  /* 换条目不做淡入（12-09 用户：切换时闪一下——内容先透明再淡入，中间有一两帧是空的）；切到别的一期是整页跳转，用浏览器的跨页过渡把两页直接溶过去 */
+  @view-transition { navigation:auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
+  /* —— 每日一期：左栏最底下「没收的」折叠行、右栏一段讨论一块、日程表、多报少报 —— */
+  .restt { display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
+  body.tw .restt .tt { font-weight:500; color:var(--mute); }
+  .restt .chev { flex:none; width:7px; height:7px; margin-right:8px; border-right:1.5px solid var(--mute); border-bottom:1.5px solid var(--mute); transform:rotate(-45deg); transition:transform .2s; }
+  .restt.open .chev { transform:rotate(45deg); }
+  .ph { display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin:22px 0 12px; padding:10px 12px; border-radius:12px; background:var(--hover); transition:opacity .2s; scroll-margin-top:6px; }
+  .ph b { font-size:13px; font-weight:600; line-height:1.5; color:var(--ink); }
+  .ph:first-child { margin-top:2px; }
+  .calt .fi { display:grid; grid-template-columns:13em 1fr 13em; gap:16px; align-items:baseline; }
+  .calt .fi time { font-size:14.5px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .calt .fi b { font-weight:600; } .calt .fi span { margin:0; font-size:13.5px; color:var(--mute); }
+  .kick .fb { margin-left:auto; display:flex; gap:4px; }
+  .fi[data-fbv="up"] b::after, .fi[data-fbv="down"] b::after { content:"多报"; margin-left:8px; padding:1px 7px; border-radius:6px; background:var(--sel); color:var(--acc); font:500 11.5px/1.6 var(--sans); vertical-align:2px; }
+  .fi[data-fbv="down"] b::after { content:"少报"; }
+  .fb button { width:28px; height:28px; border:0; border-radius:8px; background:none; color:var(--mute); cursor:pointer; display:grid; place-items:center; }
+  .fb button:hover { background:var(--hover); color:var(--ink); } .fb button.on { background:var(--sel); color:var(--acc); }
+  .fb svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+</style>
+</head>
+<body class="tw">
+<div class="shell">
+  <div class="panes" id="panes">
+    <section class="pane list" id="p1" style="width:300px">
+      <div class="lh"><nav class="pnav" id="pnav" aria-label="期数"></nav>
+        <div class="row"><input id="q" type="text" placeholder="搜标题和简述" aria-label="搜索"><div class="seg" id="seg"><button type="button" class="on" data-f="all">全部</button><button type="button" data-f="unread">未读</button></div></div><div class="prog"><span class="pb"><i id="pbi"></i></span><span id="pbt"></span><span class="badge" id="cnt" title="列表里显示的条数"></span></div></div>
+      <div class="lb sc" id="lb" role="listbox" tabindex="0" aria-label="本期条目"></div>
+    </section>
+    <div class="handle" data-h="left" role="separator" aria-label="拖动调整列表宽度"><span></span></div>
+    <section class="pane detail" style="flex:1"><div class="dh"><div class="crumb" id="crumb"></div><div class="nav"><span id="pos"></span><button type="button" id="prev" title="上一页">↑</button><button type="button" id="next" title="下一页">↓</button></div><span class="rp"><i id="rpi"></i></span></div><div class="db sc" id="db"></div></section>
+    <div class="handle" data-h="right" role="separator" aria-label="拖动调整原话栏宽度"><span></span></div>
+    <section class="pane chat" id="p3" style="width:380px"><div class="ch" id="chh"></div><div class="cb sc" id="cb"></div></section>
+  </div>
+</div>
+<div id="big"><img alt=""></div>
+<script src="talk.js"></script>
+<script>
+const ITEMS = [{"msgs": [{"g": "模型额度互助群", "who": "老周", "t": "10:12", "ts": 1797041559, "s": "t01", "text": "公告出来了", "img": null, "link": {"title": "Nimbus 帮助中心：Nimbus Code 额度调整说明", "url": "https://example.com/nimbus/help/credits"}, "av": "9f9a7f8f36b6.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "老周", "t": "10:12", "ts": 1797041574, "s": "t01", "text": "", "img": "nimbus-notice.jpg", "link": null, "av": "9f9a7f8f36b6.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "老周", "t": "10:13", "ts": 1797041585, "s": "t01", "text": "Pro 每周 500 点，Max 每周 4000 点，12/15 生效", "img": null, "link": null, "av": "9f9a7f8f36b6.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "Mona", "t": "10:15", "ts": 1797041722, "s": "t01", "text": "价格没动。昨天传的 Pro 涨到 25 刀是假的", "img": null, "link": null, "av": "6d30cf0ac572.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "阿宽", "t": "10:15", "ts": 1797041744, "s": "t01", "text": "我的锅，以后不转没出处的截图了", "img": null, "link": null, "av": "3b9f6d82462c.jpg", "quote": "Mona：价格没动。昨天传的 Pro 涨到 25 刀是假的"}, {"g": "模型额度互助群", "who": "半山", "t": "10:16", "ts": 1797041812, "s": "t01", "text": "用完可以加购，10 刀 500 点，不结转到下周", "img": null, "link": null, "av": "2bd664e94995.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "半山", "t": "10:17", "ts": 1797041839, "s": "t01", "text": "旗舰模型耗点是轻量模型的 5 倍，这个才是关键", "img": null, "link": null, "av": "2bd664e94995.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "老周", "t": "10:17", "ts": 1797041875, "s": "t01", "text": "最后一条：12/15 前已经是年付的，到期前沿用旧规则", "img": null, "link": null, "av": "9f9a7f8f36b6.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "Mona", "t": "10:18", "ts": 1797041926, "s": "t01", "text": "那昨天想转年付的人赌对了", "img": null, "link": null, "av": "6d30cf0ac572.jpg", "quote": "老周：最后一条：12/15 前已经是年付的，到期前沿用旧规则"}, {"g": "AI 编程实战群", "who": "Ray", "t": "11:05", "ts": 1797044702, "s": "t02", "text": "看了公告，Max 一周 4000 点。我这种每天并行开几个会话的，估计撑不到周五", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "鱼丸", "t": "11:06", "ts": 1797044800, "s": "t02", "text": "Pro 500 点够我用吗，每天就用一小时左右", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "Sam", "t": "11:07", "ts": 1797044858, "s": "t02", "text": "轻度应该更宽松了，以前 5 小时窗口你也用不满", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "Ray", "t": "11:09", "ts": 1797044967, "s": "t02", "text": "重度就是被砍，只是没涨价，换了个说法", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "鱼丸", "t": "11:11", "ts": 1797045069, "s": "t02", "text": "年付沿用旧规则是说现在转还来得及吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "Sam", "t": "11:12", "ts": 1797045162, "s": "t02", "text": "公告写的是「12/15 前已是年付」，按字面现在转算数，但最好等官方答疑", "img": null, "link": null, "av": null, "quote": "鱼丸：年付沿用旧规则是说现在转还来得及吗"}, {"g": "Agent 工程师小组", "who": "三石", "t": "14:20", "ts": 1797056412, "s": "t03", "text": "算力点对夜里挂着跑的长任务影响最大，一晚上能烧掉半周的额度", "img": null, "link": null, "av": "c95980ab8919.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "14:22", "ts": 1797056533, "s": "t03", "text": "旗舰 5 倍这条太狠了", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Hugo", "t": "14:23", "ts": 1797056593, "s": "t03", "text": "所以子任务别用旗舰跑。主 Agent 用旗舰做规划，读文件、跑测试这些交给轻量模型", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "14:25", "ts": 1797056707, "s": "t03", "text": "质量掉得多吗", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": "Hugo：所以子任务别用旗舰跑。主 Agent 用旗舰做规划，读文件、跑测试这些交给轻量模型"}, {"g": "Agent 工程师小组", "who": "Hugo", "t": "14:25", "ts": 1797056751, "s": "t03", "text": "读代码、改小函数基本没差，架构层面的判断还是要旗舰", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "三石", "t": "14:27", "ts": 1797056841, "s": "t03", "text": "周一我把评测集分别跑一遍，看混着用到底掉几个点", "img": null, "link": null, "av": "c95980ab8919.jpg", "quote": ""}], "links": [{"title": "Nimbus 帮助中心：Nimbus Code 额度调整说明", "url": "https://example.com/nimbus/help/credits"}], "imgs": ["nimbus-notice.jpg"], "n": 21, "groups": 3, "when": "上午", "parts": [{"id": "t01", "h": "Nimbus 发公告：编程额度 12-15 起按周发算力点"}, {"id": "t02", "h": "重度和轻度用户各自算账"}, {"id": "t03", "h": "长时间跑的 Agent 任务怎么省点"}], "section": "风险与变动", "msg_type": "价格/额度调整", "check": null, "points": [{"label": "额度", "text": "12 月 12 日的官方公告写明，12 月 15 日起 Nimbus Code 不再按 5 小时窗口算：Pro 档每周 **500 点**，Max 档每周 **4000 点**。"}, {"label": "价格", "text": "两档的月费、年费都不变，前一天群里传的「Pro 涨到 25 美元」不属实；当周用完可以加购，**10 美元 500 点**，不结转到下周。"}, {"label": "折算", "text": "点数按模型档位折算，旗舰模型的耗点约为轻量模型的 5 倍；有群友让主 Agent 用旗舰，读文件、跑测试这类子任务交给轻量模型。"}, {"label": "年付", "text": "公告写明 12 月 15 日前已经是年付的账号，到期前沿用旧规则；现在转年付算不算，群友建议等官方答疑。"}], "views": [{"tag": "重度", "text": "每天并行开几个会话的群友估算 Max 的 4000 点撑不到周五，认为这是没涨价的变相削减。"}, {"tag": "轻度", "text": "每天只用一小时的群友觉得 Pro 的 500 点比原来的 5 小时窗口更宽松。"}], "topic_id": "L1", "tier": "lead", "depth": "full", "title": "Nimbus 官方确认：周二起编程额度按周发点，价格不变", "brief": "Pro 每周 500 点、Max 每周 4000 点，旗舰模型耗点约是轻量模型的 5 倍；12 月 15 日前已是年付的沿用旧规则。"}, {"msgs": [{"g": "Kite 中文用户群", "who": "Finn", "t": "08:40", "ts": 1797036008, "s": "t04", "text": "紧急：升了 Kite 0.9 之后，我本地的 .env 和一份没提交的数据文件没了", "img": null, "link": null, "av": "66aa62b47a6a.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Finn", "t": "08:40", "ts": 1797036040, "s": "t04", "text": "有人遇到吗", "img": null, "link": null, "av": "66aa62b47a6a.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "麦子", "t": "08:41", "ts": 1797036064, "s": "t04", "text": "我也丢了！一个本地的测试配置", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Hugo", "t": "08:42", "ts": 1797036124, "s": "t04", "text": "查到了。0.9.0 新加了「任务结束后自动清理工作区」，默认是开的，会把未跟踪的文件删掉", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Hugo", "t": "08:42", "ts": 1797036147, "s": "t04", "text": "而且写在忽略名单里的也删，这是最坑的", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Leo", "t": "08:44", "ts": 1797036279, "s": "t04", "text": "我丢了两个草稿脚本……", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": "Hugo：而且写在忽略名单里的也删，这是最坑的"}, {"g": "Kite 中文用户群", "who": "Hugo", "t": "08:45", "ts": 1797036316, "s": "t04", "text": "临时办法：kite.toml 里加 auto_clean = false。我去提修复", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Finn", "t": "08:45", "ts": 1797036356, "s": "t04", "text": "已加，大家先别跑新任务", "img": null, "link": null, "av": "66aa62b47a6a.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Hugo", "t": "15:36", "ts": 1797060962, "s": "t04", "text": "0.9.1 发了：自动清理默认关闭，要清理也会先列清单让你确认", "img": null, "link": {"title": "Kite 0.9.1 发布说明：自动清理改为默认关闭", "url": "https://example.com/kite/releases/0.9.1"}, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Finn", "t": "15:36", "ts": 1797060984, "s": "t04", "text": "升了，好了。辛苦", "img": null, "link": null, "av": "66aa62b47a6a.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "半山", "t": "09:55", "ts": 1797040501, "s": "t05", "text": "转自 Kite 群：0.9.0 会删未跟踪文件，用了的赶紧在配置里关掉自动清理", "img": null, "link": null, "av": "2bd664e94995.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "Ray", "t": "09:56", "ts": 1797040603, "s": "t05", "text": "……我说我的测试数据库文件怎么没了", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "鱼丸", "t": "09:57", "ts": 1797040672, "s": "t05", "text": "被忽略名单挡住的文件也会删吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "Ray", "t": "09:59", "ts": 1797040793, "s": "t05", "text": "会，我那个库文件就在忽略名单里", "img": null, "link": null, "av": null, "quote": "鱼丸：被忽略名单挡住的文件也会删吗"}, {"g": "AI 编程实战群", "who": "半山", "t": "10:01", "ts": 1797040865, "s": "t05", "text": "所以我一直说重要的本地文件别只放工作目录", "img": null, "link": null, "av": "2bd664e94995.jpg", "quote": ""}], "links": [{"title": "Kite 0.9.1 发布说明：自动清理改为默认关闭", "url": "https://example.com/kite/releases/0.9.1"}], "imgs": [], "n": 15, "groups": 2, "when": "上午", "parts": [{"id": "t04", "h": "Kite 0.9.0 的自动清理会删掉未跟踪的文件"}, {"id": "t05", "h": "另一个群也有人中招：测试数据库被删"}], "section": "风险与变动", "msg_type": "安全预警", "check": null, "points": [{"label": "原因", "text": "开源终端编程 Agent Kite 的 0.9.0 版新增「任务结束后自动清理工作区」，**默认开启**，会删掉未跟踪的文件，写进忽略名单的也删。"}, {"label": "损失", "text": "两个群里至少四位群友中招，丢的是本地的 .env 配置、没提交的数据文件、草稿脚本和测试数据库。"}, {"label": "修复", "text": "**0.9.1** 已在周六下午发布：自动清理改成默认关闭，清理前会先列出清单让人确认。"}, {"label": "临时", "text": "还没升级的，在 kite.toml 里加一行 auto_clean = false 可以关掉自动清理。"}], "views": [], "topic_id": "L2", "tier": "lead", "depth": "full", "title": "编程工具 Kite 0.9.0 会误删文件，新版已修复", "brief": "0.9.0 新加的「自动清理工作区」默认开启，会删掉未跟踪和被忽略的文件；两个群里至少四位群友丢了本地文件。"}, {"msgs": [{"g": "模型额度互助群", "who": "南瓜", "t": "13:30", "ts": 1797053433, "s": "t10", "text": "解封了！昨天上午交的申诉，今天中午回的邮件", "img": null, "link": null, "av": null, "quote": ""}, {"g": "模型额度互助群", "who": "石头", "t": "13:31", "ts": 1797053474, "s": "t10", "text": "我也是刚收到，不过要求我 7 天内换支付方式", "img": null, "link": null, "av": null, "quote": ""}, {"g": "模型额度互助群", "who": "阿宽", "t": "13:31", "ts": 1797053513, "s": "t10", "text": "你们申诉怎么写的", "img": null, "link": null, "av": "3b9f6d82462c.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "南瓜", "t": "13:33", "ts": 1797053628, "s": "t10", "text": "就写是本人自用，附了账单地址，说明会换成实体卡", "img": null, "link": null, "av": null, "quote": "阿宽：你们申诉怎么写的"}, {"g": "模型额度互助群", "who": "阿宽", "t": "13:34", "ts": 1797053653, "s": "t10", "text": "我朋友那个被拒了，邮件说「检测到多人共享」", "img": null, "link": null, "av": "3b9f6d82462c.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "石头", "t": "13:34", "ts": 1797053692, "s": "t10", "text": "他那个是三个人合用的吧，那没办法", "img": null, "link": null, "av": null, "quote": ""}, {"g": "模型额度互助群", "who": "老周", "t": "13:37", "ts": 1797053829, "s": "t10", "text": "所以结论还是：别合用，别用来路不明的卡", "img": null, "link": null, "av": "9f9a7f8f36b6.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "阿北", "t": "16:10", "ts": 1797063039, "s": "t11", "text": "听说飞鱼卡那批有人申诉解封了", "img": null, "link": null, "av": "3b69db7be1ae.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "青柠", "t": "16:12", "ts": 1797063139, "s": "t11", "text": "我也是飞鱼卡但没被封，要不要主动换", "img": null, "link": null, "av": "a987a7b47926.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "陈皮", "t": "16:14", "ts": 1797063249, "s": "t11", "text": "别用了，飞鱼卡已经被 Nimbus 整体拉黑了", "img": null, "link": null, "av": "6c79d6c7f23c.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "木木", "t": "16:15", "ts": 1797063317, "s": "t11", "text": "没有整体拉黑。我问了飞鱼卡客服，说法是「部分卡段被个别商户拒付」，可以免费换卡段", "img": null, "link": null, "av": "d96fe92f56b0.jpg", "quote": "陈皮：别用了，飞鱼卡已经被 Nimbus 整体拉黑了"}, {"g": "独立开发者茶水间", "who": "老秦", "t": "16:16", "ts": 1797063401, "s": "t11", "text": "那就换，别等出事", "img": null, "link": null, "av": null, "quote": ""}, {"g": "独立开发者茶水间", "who": "青柠", "t": "16:18", "ts": 1797063492, "s": "t11", "text": "行，今晚就换", "img": null, "link": null, "av": "a987a7b47926.jpg", "quote": ""}], "links": [], "imgs": [], "n": 13, "groups": 2, "when": "中午", "parts": [{"id": "t10", "h": "两位被停用的群友申诉成功，合用账号被拒"}, {"id": "t11", "h": "没被封的飞鱼卡用户要不要主动换卡"}], "section": "风险与变动", "msg_type": "风控封号", "check": {"status": "有出入", "note": "群里有人说飞鱼卡「被 Nimbus 整体拉黑」；飞鱼卡客服的说法是「部分卡段被个别商户拒付」，没有提到整体拉黑。"}, "points": [{"label": "结果", "text": "两位当事人周五上午提交申诉，周六中午收到解封邮件，前后约**一天**；其中一位被要求 **7 天内**更换支付方式。"}, {"label": "写法", "text": "解封的群友说，申诉里写明了是本人自用，附了账单地址，并说明之后会换成实体卡。"}, {"label": "被拒", "text": "三人合用的那个账号申诉被拒，邮件给的理由是「检测到多人共享」。"}, {"label": "换卡", "text": "有群友问过虚拟信用卡飞鱼卡的客服，答复是可以免费更换卡段；没被封的飞鱼卡用户也有人打算先主动换。"}], "views": [], "topic_id": "T1", "tier": "thread", "depth": "full", "title": "被停用的 Nimbus 账号有两例申诉成功，合用的那例被拒", "brief": "两位用虚拟卡付费的群友提交申诉约一天后解封，其中一位被要求 7 天内换支付方式；三人合用的账号申诉被拒。"}, {"msgs": [{"g": "AI 编程实战群", "who": "半山", "t": "15:00", "ts": 1797058804, "s": "t12", "text": "用量页已经能看到「预估点数」了，我今天记了下账", "img": null, "link": null, "av": "2bd664e94995.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "半山", "t": "15:00", "ts": 1797058826, "s": "t12", "text": "单会话做一下午重构，310 点", "img": null, "link": null, "av": "2bd664e94995.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "Ray", "t": "15:00", "ts": 1797058855, "s": "t12", "text": "我并行开 4 个，今天到现在 1100 点", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "鱼丸", "t": "15:03", "ts": 1797058980, "s": "t12", "text": "群里不是说 1 点等于 1000 个 token 吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "Mona", "t": "15:04", "ts": 1797059073, "s": "t12", "text": "文档没这么写。写的是按模型档位折算，旗舰和轻量差 5 倍，没给固定换算", "img": null, "link": null, "av": "6d30cf0ac572.jpg", "quote": "鱼丸：群里不是说 1 点等于 1000 个 token 吗"}, {"g": "AI 编程实战群", "who": "半山", "t": "15:06", "ts": 1797059206, "s": "t12", "text": "我反推旗舰大概 1 点对应 700 个输出 token，不保证准", "img": null, "link": null, "av": "2bd664e94995.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "Ray", "t": "15:08", "ts": 1797059295, "s": "t12", "text": "按我这个强度，4000 点周四就没了", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "鱼丸", "t": "15:08", "ts": 1797059317, "s": "t12", "text": "那 Pro 的 500 点也就够你们干一个半下午", "img": null, "link": null, "av": null, "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "17:20", "ts": 1797067220, "s": "t13", "text": "下午试了 Hugo 说的混着用：主 Agent 旗舰，子任务轻量", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "17:20", "ts": 1797067244, "s": "t13", "text": "同一个任务，点数从 240 降到 96，四成", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "三石", "t": "17:21", "ts": 1797067303, "s": "t13", "text": "结果质量呢", "img": null, "link": null, "av": "c95980ab8919.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "17:23", "ts": 1797067413, "s": "t13", "text": "这个任务没差别，都是一次过测试", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": "三石：结果质量呢"}, {"g": "Agent 工程师小组", "who": "Hugo", "t": "17:24", "ts": 1797067492, "s": "t13", "text": "Nimbus Code 里用 /model 可以给子任务单独指定模型，不用改配置文件", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "三石", "t": "17:26", "ts": 1797067601, "s": "t13", "text": "好，周一我拿评测集跑个完整的", "img": null, "link": null, "av": "c95980ab8919.jpg", "quote": ""}], "links": [], "imgs": [], "n": 14, "groups": 2, "when": "下午", "parts": [{"id": "t12", "h": "用量页的预估点数：一下午重构 310 点"}, {"id": "t13", "h": "子任务改跑轻量模型，点数降到四成"}], "section": "实战与复盘", "msg_type": "实测/横评", "check": {"status": "有出入", "note": "群里流传「1 点等于 1000 个 token」；官方文档写的是按模型档位折算，没有给出固定的换算比例。"}, "points": [{"label": "实测", "text": "一位群友在用量页的「预估点数」里看到，单会话做一下午重构用了 **310 点**；另一位并行开 4 个会话，一天约 **1100 点**。"}, {"label": "推算", "text": "照这个强度，Max 档每周 4000 点大约在周四用完，Pro 档的 500 点只够一个半下午的重活。"}, {"label": "省法", "text": "有群友让主 Agent 用旗舰模型、子任务改跑轻量模型，同一个任务从 240 点降到 **96 点**，结果都是一次通过测试。"}, {"label": "操作", "text": "在 Nimbus Code 里用 /model 可以给子任务单独指定模型，不用改配置文件。"}], "views": [], "topic_id": "T2", "tier": "thread", "depth": "full", "title": "算力点怎么折算：群友实测一下午重构用掉 310 点", "brief": "用量页已能看到预估点数；按群友的记录，并行开 4 个会话一天约 1100 点，Max 的周额度大约撑到周四。"}, {"msgs": [{"g": "出海增长夜谈", "who": "阿哲", "t": "10:30", "ts": 1797042616, "s": "t14", "text": "我们一个 AI 头像应用昨晚被海外应用商店下架了，理由是「与其他应用高度相似」", "img": null, "link": null, "av": null, "quote": ""}, {"g": "出海增长夜谈", "who": "阿哲", "t": "10:30", "ts": 1797042631, "s": "t14", "text": "看了下榜单，同一批没的同类应用至少十几个", "img": null, "link": null, "av": null, "quote": ""}, {"g": "出海增长夜谈", "who": "Zoe", "t": "10:30", "ts": 1797042657, "s": "t14", "text": "是不是都用了同一套开源界面模板", "img": null, "link": null, "av": "fd7f98214536.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "阿哲", "t": "10:32", "ts": 1797042764, "s": "t14", "text": "……对，基本都是那套", "img": null, "link": null, "av": null, "quote": "Zoe：是不是都用了同一套开源界面模板"}, {"g": "出海增长夜谈", "who": "Jason", "t": "10:34", "ts": 1797042851, "s": "t14", "text": "申诉要证明你有别人没有的功能，光改界面不够，我们去年申诉过", "img": null, "link": null, "av": "4b92a7912436.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Nora", "t": "10:35", "ts": 1797042943, "s": "t14", "text": "已经订阅的用户怎么办", "img": null, "link": null, "av": "7e984837f967.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "阿哲", "t": "10:38", "ts": 1797043080, "s": "t14", "text": "已订阅的还能用，但不能新增用户了", "img": null, "link": null, "av": null, "quote": "Nora：已经订阅的用户怎么办"}, {"g": "出海增长夜谈", "who": "阿哲", "t": "10:38", "ts": 1797043097, "s": "t14", "text": "小团队用同一套开源模板太常见了，按界面相似度一刀切，误伤一大片", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 产品读书会", "who": "Lily", "t": "15:40", "ts": 1797061207, "s": "t15", "text": "出海群说应用商店在清界面雷同的 AI 应用", "img": null, "link": null, "av": "1e1069ed0480.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "小满", "t": "15:41", "ts": 1797061309, "s": "t15", "text": "那不就是大多数 AI 应用吗，大家都在调别家的模型", "img": null, "link": null, "av": "aeae4b9bfc32.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Vivi", "t": "15:43", "ts": 1797061405, "s": "t15", "text": "平台查的其实是「换个皮重复上架」，跟你调不调别家模型没关系", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Vivi", "t": "15:43", "ts": 1797061421, "s": "t15", "text": "我觉得是好事，同一个东西上架二十遍，认真做的反而被淹了", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Lily", "t": "15:45", "ts": 1797061506, "s": "t15", "text": "所以差异得做在流程和功能上，不是换套配色", "img": null, "link": null, "av": "1e1069ed0480.jpg", "quote": ""}], "links": [], "imgs": [], "n": 13, "groups": 2, "when": "上午", "parts": [{"id": "t14", "h": "一位群友的 AI 头像应用被下架，同批十几个"}, {"id": "t15", "h": "平台查的是重复上架还是「套壳」"}], "section": "风险与变动", "msg_type": "社区切身通知", "check": null, "points": [{"label": "经过", "text": "一位做出海的群友说，他们的 AI 头像应用周五晚被下架，理由是「与其他应用高度相似」；同一批消失的同类应用至少**十几个**。"}, {"label": "共同点", "text": "这批应用多数用了同一套开源界面模板。已订阅的用户还能继续用，但应用不能再新增用户。"}, {"label": "申诉", "text": "去年申诉过的群友说，要证明应用有别人没有的功能，光改界面不够。"}], "views": [{"tag": "该清", "text": "读书会里有人认为平台查的是「换个皮重复上架」，和是否调用别家模型无关，清掉之后认真做的产品才不会被淹没。"}, {"tag": "误伤", "text": "被下架的群友认为小团队用同一套开源模板很常见，按界面相似度一刀切会误伤一大片。"}], "topic_id": "T3", "tier": "thread", "depth": "full", "title": "海外应用商店下架一批界面雷同的 AI 应用，有群友中招", "brief": "一位群友的 AI 头像应用周五晚被下架，理由是「与其他应用高度相似」；同一批被下架的同类应用至少十几个。"}, {"msgs": [{"g": "出海增长夜谈", "who": "Zoe", "t": "20:15", "ts": 1797077725, "s": "t16", "text": "分享个付费墙位置的 A/B 结果", "img": null, "link": null, "av": "fd7f98214536.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Zoe", "t": "20:15", "ts": 1797077742, "s": "t16", "text": "", "img": "paywall-ab.jpg", "link": null, "av": "fd7f98214536.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Zoe", "t": "20:16", "ts": 1797077766, "s": "t16", "text": "注册后立刻弹，转化 2.1%；用完 3 次免费额度后再弹，3.4%。首周留存 31% 对 44%", "img": null, "link": null, "av": "fd7f98214536.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Kevin", "t": "20:16", "ts": 1797077817, "s": "t16", "text": "我就是立刻弹的那种……客单价有差吗", "img": null, "link": null, "av": "0aa4cef2fd14.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Zoe", "t": "20:18", "ts": 1797077894, "s": "t16", "text": "持平", "img": null, "link": null, "av": "fd7f98214536.jpg", "quote": "Kevin：我就是立刻弹的那种……客单价有差吗"}, {"g": "出海增长夜谈", "who": "阿哲", "t": "20:19", "ts": 1797077974, "s": "t16", "text": "样本多大", "img": null, "link": null, "av": null, "quote": ""}, {"g": "出海增长夜谈", "who": "Zoe", "t": "20:21", "ts": 1797078061, "s": "t16", "text": "两组各 2400 个新注册，跑了 14 天", "img": null, "link": null, "av": "fd7f98214536.jpg", "quote": "阿哲：样本多大"}, {"g": "出海增长夜谈", "who": "Zoe", "t": "20:21", "ts": 1797078074, "s": "t16", "text": "我的理解是先让人用到结果，再谈钱", "img": null, "link": null, "av": "fd7f98214536.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Kevin", "t": "20:23", "ts": 1797078193, "s": "t16", "text": "周一就改", "img": null, "link": null, "av": "0aa4cef2fd14.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "青柠", "t": "21:30", "ts": 1797082202, "s": "t17", "text": "出海群那个付费墙测试看了吗，后置转化高六成", "img": null, "link": null, "av": "a987a7b47926.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "墨墨", "t": "21:30", "ts": 1797082237, "s": "t17", "text": "我的经验相反。我那个工具免费 3 次就够用了，用户用完就走", "img": null, "link": null, "av": "749bbf2715a6.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "阿北", "t": "21:31", "ts": 1797082306, "s": "t17", "text": "所以要看 3 次之后人还想不想用。天天用的工具适合后置，用一两次就解决问题的适合前置", "img": null, "link": null, "av": "3b69db7be1ae.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "青柠", "t": "21:32", "ts": 1797082356, "s": "t17", "text": "有道理，不能直接抄", "img": null, "link": null, "av": "a987a7b47926.jpg", "quote": ""}], "links": [], "imgs": ["paywall-ab.jpg"], "n": 13, "groups": 2, "when": "晚上", "parts": [{"id": "t16", "h": "付费墙位置的 A/B 测试"}, {"id": "t17", "h": "付费墙后置不一定适合所有产品"}], "section": "实战与复盘", "msg_type": "案例/踩坑复盘", "check": null, "points": [{"label": "结果", "text": "两组各 2400 名新注册用户、跑了 14 天：注册后立刻弹付费墙，转化 **2.1%**；用完 3 次免费额度后再弹，转化 **3.4%**，客单价持平。"}, {"label": "留存", "text": "后置付费墙那组的首周留存是 44%，立刻弹的那组是 31%。"}, {"label": "适用", "text": "另一个群里有人总结：每天都用的工具适合后置；用一两次就解决问题的工具，后置会让用户用完就走。"}], "views": [{"tag": "后置", "text": "做测试的群友的理解是先让用户用到结果，再谈钱，转化和留存都更好。"}, {"tag": "前置", "text": "一位做工具的群友说自己的经验相反：免费 3 次已经够用，用户用完就走了。"}], "topic_id": "T4", "tier": "thread", "depth": "full", "title": "付费墙放注册后还是试用后：一组 A/B 测试和一个反例", "brief": "一位做增长的群友测了 14 天：用完 3 次免费后再弹付费墙，转化 3.4%，高于注册后立刻弹的 2.1%。"}, {"msgs": [{"g": "Agent 工程师小组", "who": "Leo", "t": "11:40", "ts": 1797046819, "s": "t18", "text": "用了两周 Flock，说下感受", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "11:40", "ts": 1797046842, "s": "t18", "text": "它是把一个大任务拆给多个 Agent，每个 Agent 一个独立工作目录并行跑，带一个看板看进度", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "11:40", "ts": 1797046853, "s": "t18", "text": "我现在睡前排 6 个任务，早上起来收", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "三石", "t": "11:43", "ts": 1797046991, "s": "t18", "text": "都能收到能用的吗", "img": null, "link": null, "av": "c95980ab8919.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "11:44", "ts": 1797047096, "s": "t18", "text": "通常 2 个会跑偏，做着做着改了不该改的接口", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": "三石：都能收到能用的吗"}, {"g": "Agent 工程师小组", "who": "Hugo", "t": "11:46", "ts": 1797047198, "s": "t18", "text": "任务书里把边界写清楚会好很多：只许动哪些目录、哪些接口不能改", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "三石", "t": "11:47", "ts": 1797047251, "s": "t18", "text": "我觉得不如一个 Agent 串行做。省下的时间都花在审 PR 上了", "img": null, "link": null, "av": "c95980ab8919.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "11:48", "ts": 1797047293, "s": "t18", "text": "我按周算过：并行之后每周多合 9 个 PR，审查多花 3 小时，净赚", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": "三石：我觉得不如一个 Agent 串行做。省下的时间都花在审 PR 上了"}], "links": [], "imgs": [], "n": 8, "groups": 1, "when": "中午", "parts": [{"id": "t18", "h": "Flock 用了两周的感受"}], "section": "实战与复盘", "msg_type": "实测/横评", "check": null, "points": [{"label": "是什么", "text": "多 Agent 并行跑任务的工具 Flock，把一个大任务拆给多个 Agent，每个 Agent 一个独立工作目录，带一个看板看进度。"}, {"label": "用法", "text": "这位群友睡前排 6 个任务，早上起来收结果；通常有 **2 个**会跑偏，比如改了不该改的接口。"}, {"label": "算账", "text": "按周算，并行之后每周多合 **9 个 PR**，审查多花约 3 小时。"}], "views": [{"tag": "值得", "text": "用的人认为任务书里写清只许动哪些目录、哪些接口不能改，跑偏会少很多，算下来净赚时间。"}, {"tag": "不值", "text": "另一位工程师觉得省下的时间都花在审 PR 上，不如让一个 Agent 串行做。"}], "topic_id": "T5", "tier": "thread", "depth": "full", "title": "有群友用了两周并行工具 Flock：每周多合 9 个 PR", "brief": "Flock 把大任务拆给多个 Agent、各占一个工作目录并行跑；这位群友每周多合 9 个 PR，审查多花 3 小时。"}, {"msgs": [{"g": "AI 编程实战群", "who": "麦子", "t": "13:10", "ts": 1797052210, "s": "t19", "text": "青杉 2.0 跑了一天代码任务，20 个过了 13 个", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "麦子", "t": "13:10", "ts": 1797052224, "s": "t19", "text": "改 bug 类的不错，价格大概是 Nimbus 旗舰的十分之一", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "Sam", "t": "13:11", "ts": 1797052295, "s": "t19", "text": "工具调用稳吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "麦子", "t": "13:13", "ts": 1797052430, "s": "t19", "text": "比 1.5 好很多，20 次里只有 1 次格式错", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": "Sam：工具调用稳吗"}, {"g": "AI 编程实战群", "who": "Ray", "t": "13:15", "ts": 1797052510, "s": "t19", "text": "大重构呢", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "麦子", "t": "13:15", "ts": 1797052554, "s": "t19", "text": "不行，改动超过 5 个文件就容易丢内容", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": "Ray：大重构呢"}, {"g": "效率工具控", "who": "墨墨", "t": "16:00", "ts": 1797062414, "s": "t20", "text": "青杉 2.0 写中文长文比我想的好，3000 字的稿子基本不用大改", "img": null, "link": null, "av": "749bbf2715a6.jpg", "quote": ""}, {"g": "效率工具控", "who": "小鹿", "t": "16:02", "ts": 1797062547, "s": "t20", "text": "套话多吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "效率工具控", "who": "墨墨", "t": "16:04", "ts": 1797062640, "s": "t20", "text": "有。但给它三篇自己的旧文当样例之后，明显少了", "img": null, "link": null, "av": "749bbf2715a6.jpg", "quote": "小鹿：套话多吗"}, {"g": "效率工具控", "who": "Tina", "t": "16:06", "ts": 1797062776, "s": "t20", "text": "回头试试，我现在写更新日志都靠改", "img": null, "link": null, "av": null, "quote": ""}], "links": [], "imgs": [], "n": 10, "groups": 2, "when": "中午", "parts": [{"id": "t19", "h": "青杉 2.0 跑代码任务：20 个过 13 个"}, {"id": "t20", "h": "青杉 2.0 写中文长文"}], "section": "实战与复盘", "msg_type": "实测/横评", "check": null, "points": [{"label": "代码", "text": "一位群友用青杉 2.0 跑了 20 个代码任务，过了 **13 个**；改 bug 类表现不错，改动超过 5 个文件的重构容易丢内容。"}, {"label": "工具调用", "text": "同一位群友说工具调用比上一版稳，20 次里只有 1 次格式出错。"}, {"label": "写作", "text": "另一位群友用它写 3000 字的中文稿，基本不用大改；给三篇自己的旧文当样例后，套话明显变少。"}, {"label": "价格", "text": "跑代码的群友估算，价格大约是 Nimbus 旗舰模型的**十分之一**。"}], "views": [], "topic_id": "T6", "tier": "thread", "depth": "full", "title": "国产模型青杉新版实测：改 bug 和写长文可用，大重构不行", "brief": "两位群友各试了一天青杉 2.0：20 个代码任务过了 13 个，3000 字中文稿基本不用大改，价格约为 Nimbus 旗舰的十分之一。"}, {"msgs": [{"g": "小生意与投资闲聊", "who": "阿岚", "t": "10:50", "ts": 1797043807, "s": "t21", "text": "提醒做个体户的：多数开票平台 12 月 25 日之后就不开当年的票了，想记在今年的尽早开", "img": null, "link": null, "av": null, "quote": ""}, {"g": "小生意与投资闲聊", "who": "大刘", "t": "10:51", "ts": 1797043875, "s": "t21", "text": "还有个人结汇额度，12 月 31 日清零，1 月 1 日恢复", "img": null, "link": null, "av": "7bbad8522328.jpg", "quote": ""}, {"g": "小生意与投资闲聊", "who": "一苇", "t": "10:53", "ts": 1797043988, "s": "t21", "text": "今年额度用完的只能等 1 月了", "img": null, "link": null, "av": "ff3570256023.jpg", "quote": ""}, {"g": "小生意与投资闲聊", "who": "阿杰", "t": "10:53", "ts": 1797044018, "s": "t21", "text": "我是分三笔在不同的日子结的，不赌哪天汇率好", "img": null, "link": null, "av": null, "quote": ""}, {"g": "小生意与投资闲聊", "who": "阿岚", "t": "10:54", "ts": 1797044096, "s": "t21", "text": "对，分批是最省心的", "img": null, "link": null, "av": null, "quote": "阿杰：我是分三笔在不同的日子结的，不赌哪天汇率好"}, {"g": "望京创业饭搭子", "who": "蓝山", "t": "12:40", "ts": 1797050441, "s": "t22", "text": "个体户那些优惠明年还有吗，有人知道吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "老秦", "t": "12:41", "ts": 1797050502, "s": "t22", "text": "我问了代账，说大概率延续，但要等正式文件", "img": null, "link": null, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "蓝山", "t": "12:42", "ts": 1797050543, "s": "t22", "text": "那就先按今年的做预算", "img": null, "link": null, "av": null, "quote": ""}], "links": [], "imgs": [], "n": 8, "groups": 2, "when": "上午", "parts": [{"id": "t21", "h": "年底开票和结汇的两个截止"}, {"id": "t22", "h": "个体户的优惠明年还有没有"}], "section": "宏观与市场", "msg_type": "政策/财税/合规", "check": null, "points": [{"label": "开票", "text": "一位懂财税的群友提醒，多数开票平台 **12 月 25 日**之后不再开当年的发票，想记在今年的收入要在这之前开。"}, {"label": "结汇", "text": "个人年度结汇额度 12 月 31 日清零、1 月 1 日恢复；今年额度已经用完的只能等 1 月。"}, {"label": "做法", "text": "有群友把要结的美元分三笔在不同的日子结，不赌单日汇率。"}, {"label": "明年", "text": "另一个群里有人转述代账的说法：个体户的优惠明年大概率延续，但要等正式文件。"}], "views": [], "topic_id": "T7", "tier": "thread", "depth": "full", "title": "年底两件事：开票 12 月 25 日前办，结汇额度年底清零", "brief": "想把收入记在今年的，要在 25 日前开票；个人年度结汇额度 12 月 31 日清零、1 月 1 日恢复。"}, {"msgs": [{"g": "AI 产品读书会", "who": "Vivi", "t": "19:30", "ts": 1797075049, "s": "t23", "text": "我们的 AI 客服上线三个月了，复盘一下", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Vivi", "t": "19:31", "ts": 1797075080, "s": "t23", "text": "机器人独立解决率 62%，转人工的比例从 100% 降到 38%，人工客服从 4 个人减到 2 个", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Lily", "t": "19:33", "ts": 1797075204, "s": "t23", "text": "62% 是怎么算的", "img": null, "link": null, "av": "1e1069ed0480.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Vivi", "t": "19:35", "ts": 1797075302, "s": "t23", "text": "用户没转人工，而且 24 小时内没再问同一个问题，才算解决", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": "Lily：62% 是怎么算的"}, {"g": "AI 产品读书会", "who": "Vivi", "t": "19:35", "ts": 1797075315, "s": "t23", "text": "最贵的教训：退款类问题答错。有一次机器人答应了不该退的款，最后只能认", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Vivi", "t": "19:35", "ts": 1797075332, "s": "t23", "text": "现在退款和投诉一律直接转人工，不让它答", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "小满", "t": "19:37", "ts": 1797075448, "s": "t23", "text": "知识库多久更新一次", "img": null, "link": null, "av": "aeae4b9bfc32.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Vivi", "t": "19:38", "ts": 1797075519, "s": "t23", "text": "每周一次，答错的对话每周人工过一遍", "img": null, "link": null, "av": "76e8ebb794c2.jpg", "quote": "小满：知识库多久更新一次"}], "links": [], "imgs": [], "n": 8, "groups": 1, "when": "晚上", "parts": [{"id": "t23", "h": "AI 客服上线三个月复盘"}], "section": "实战与复盘", "msg_type": "案例/踩坑复盘", "check": null, "points": [{"label": "数字", "text": "作者自述上线三个月后，机器人独立解决率 **62%**，转人工的比例从 100% 降到 38%，人工客服从 4 人减到 2 人。"}, {"label": "口径", "text": "「独立解决」的算法是：用户没有转人工，并且 24 小时内没有再问同一个问题。"}, {"label": "教训", "text": "机器人曾答应过一笔不该退的款，最后只能照退；现在退款和投诉一律直接转人工。"}, {"label": "维护", "text": "知识库每周更新一次，答错的对话每周人工过一遍。"}], "views": [], "topic_id": "T8", "tier": "thread", "depth": "full", "title": "一个 AI 客服上线三个月的复盘：退款类问题一律转人工", "brief": "作者自述机器人独立解决率 62%，人工客服从 4 人减到 2 人；最贵的教训是机器人答错了退款问题。"}, {"msgs": [{"g": "Kite 中文用户群", "who": "Hugo", "t": "16:05", "ts": 1797062735, "s": "t08", "text": "周二晚 9 点，几个维护者开个直播，把 0.9.0 误删文件这件事从头到尾复盘一遍，也答疑", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Hugo", "t": "16:05", "ts": 1797062749, "s": "t08", "text": "直播间链接我放群公告了", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Finn", "t": "16:06", "ts": 1797062784, "s": "t08", "text": "会讲以后发版怎么防吗", "img": null, "link": null, "av": "66aa62b47a6a.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Hugo", "t": "16:06", "ts": 1797062811, "s": "t08", "text": "会，默认行为的改动以后都要过两个人的评审", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": "Finn：会讲以后发版怎么防吗"}], "links": [], "imgs": [], "n": 4, "groups": 1, "when": "下午", "parts": [{"id": "t08", "h": "Kite 维护者直播复盘误删事故"}], "section": "活动与机会", "msg_type": "活动/直播", "check": null, "points": [], "views": [], "topic_id": "C1", "tier": "cal", "depth": "brief", "title": "Kite 维护者直播复盘误删事故（线上）", "brief": "12-15 周二 21:00，直播间链接在用户群公告", "cal": {"when": "12-15 周二 21:00", "how": "直播间链接在用户群公告"}}, {"msgs": [{"g": "AI 编程实战群", "who": "木木", "t": "12:30", "ts": 1797049839, "s": "t06", "text": "Lumen 冬季发布会，北京时间 12 月 16 日周三凌晨 2 点直播", "img": null, "link": {"title": "Lumen 冬季发布会 · 直播预约", "url": "https://example.com/lumen/winter-event"}, "av": "d96fe92f56b0.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "木木", "t": "12:31", "ts": 1797049870, "s": "t06", "text": "官网预约，有中文同传", "img": null, "link": null, "av": "d96fe92f56b0.jpg", "quote": ""}, {"g": "AI 编程实战群", "who": "鱼丸", "t": "12:33", "ts": 1797049994, "s": "t06", "text": "凌晨 2 点……看回放了", "img": null, "link": null, "av": null, "quote": ""}], "links": [{"title": "Lumen 冬季发布会 · 直播预约", "url": "https://example.com/lumen/winter-event"}], "imgs": [], "n": 3, "groups": 1, "when": "中午", "parts": [{"id": "t06", "h": "Lumen 冬季发布会直播"}], "section": "活动与机会", "msg_type": "活动/直播", "check": null, "points": [], "views": [], "topic_id": "C2", "tier": "cal", "depth": "brief", "title": "Lumen 冬季发布会（线上直播）", "brief": "12-16 周三 02:00，官网预约，有中文同传", "cal": {"when": "12-16 周三 02:00", "how": "官网预约，有中文同传"}}, {"msgs": [{"g": "AI 产品读书会", "who": "Lily", "t": "10:20", "ts": 1797042036, "s": "t07", "text": "下周四晚 8 点半线上共读《慢产品》第 4 到 6 章，这次聊「什么时候该砍功能」", "img": null, "link": null, "av": "1e1069ed0480.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "Lily", "t": "10:21", "ts": 1797042066, "s": "t07", "text": "要来的群里接龙，会议号当天发", "img": null, "link": null, "av": "1e1069ed0480.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "小满", "t": "10:22", "ts": 1797042148, "s": "t07", "text": "接龙 1", "img": null, "link": null, "av": "aeae4b9bfc32.jpg", "quote": ""}, {"g": "AI 产品读书会", "who": "墨墨", "t": "10:23", "ts": 1797042224, "s": "t07", "text": "接龙 2，我来领读第 5 章", "img": null, "link": null, "av": "749bbf2715a6.jpg", "quote": ""}], "links": [], "imgs": [], "n": 4, "groups": 1, "when": "上午", "parts": [{"id": "t07", "h": "读书会共读《慢产品》"}], "section": "活动与机会", "msg_type": "活动/直播", "check": null, "points": [], "views": [], "topic_id": "C3", "tier": "cal", "depth": "brief", "title": "读书会共读《慢产品》第 4~6 章（线上）", "brief": "12-17 周四 20:30，群里接龙，会议号当天发", "cal": {"when": "12-17 周四 20:30", "how": "群里接龙，会议号当天发"}}, {"msgs": [{"g": "望京创业饭搭子", "who": "老秦", "t": "11:15", "ts": 1797045306, "s": "t09", "text": "岸边孵化器的冬季营开始申请了，6 周，在北京，不占股，给 3 个月办公位", "img": null, "link": {"title": "岸边孵化器 · 2027 冬季营申请", "url": "https://example.com/anbian/winter-camp"}, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "老秦", "t": "11:15", "ts": 1797045326, "s": "t09", "text": "12 月 18 日周五截止，官网填申请表", "img": null, "link": null, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "蓝山", "t": "11:16", "ts": 1797045373, "s": "t09", "text": "一个人的项目收吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "老秦", "t": "11:17", "ts": 1797045439, "s": "t09", "text": "收，去年那期有三分之一是单人", "img": null, "link": null, "av": null, "quote": "蓝山：一个人的项目收吗"}], "links": [{"title": "岸边孵化器 · 2027 冬季营申请", "url": "https://example.com/anbian/winter-camp"}], "imgs": [], "n": 4, "groups": 1, "when": "中午", "parts": [{"id": "t09", "h": "岸边孵化器冬季营开放申请"}], "section": "活动与机会", "msg_type": "活动/直播", "check": null, "points": [], "views": [], "topic_id": "C4", "tier": "cal", "depth": "brief", "title": "岸边孵化器冬季营申请（北京，6 周）", "brief": "12-18 周五截止，官网填申请表，不占股", "cal": {"when": "12-18 周五截止", "how": "官网填申请表，不占股"}}, {"msgs": [{"g": "Kite 中文用户群", "who": "麦子", "t": "09:30", "ts": 1797039038, "s": "t24", "text": "被删的文件还能找回来吗", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Hugo", "t": "09:31", "ts": 1797039067, "s": "t24", "text": "先别在原目录写新文件。编辑器的本地历史能找回最近改过的，有系统备份的直接回滚", "img": null, "link": null, "av": "64ae3693c77f.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "麦子", "t": "09:32", "ts": 1797039125, "s": "t24", "text": "编辑器历史里找到了，谢天谢地", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": "Hugo：先别在原目录写新文件。编辑器的本地历史能找回最近改过的，有系统备份的直接回滚"}], "links": [], "imgs": [], "n": 3, "groups": 1, "when": "上午", "parts": [{"id": "t24", "h": "被 Kite 删掉的文件怎么找回"}], "section": "资料与讨论", "msg_type": "有解问答", "check": null, "points": [], "views": [], "topic_id": "N1", "tier": "note", "depth": "brief", "title": "被 Kite 删掉的文件怎么找回", "brief": "维护者提醒：先别在原目录写新文件；编辑器的本地历史能找回最近改过的，有系统备份的直接回滚。"}, {"msgs": [{"g": "模型额度互助群", "who": "鱼丸", "t": "11:20", "ts": 1797045631, "s": "t25", "text": "算力点用了多少在哪看", "img": null, "link": null, "av": null, "quote": ""}, {"g": "模型额度互助群", "who": "老周", "t": "11:22", "ts": 1797045761, "s": "t25", "text": "账号设置里的「用量」页，已经有本周预估点数了，还能看各模型占了多少", "img": null, "link": null, "av": "9f9a7f8f36b6.jpg", "quote": ""}], "links": [], "imgs": [], "n": 2, "groups": 1, "when": "中午", "parts": [{"id": "t25", "h": "算力点用量在哪看"}], "section": "资料与讨论", "msg_type": "有解问答", "check": null, "points": [], "views": [], "topic_id": "N2", "tier": "note", "depth": "brief", "title": "算力点用了多少在哪看", "brief": "在 Nimbus 账号设置的「用量」页，已经能看到本周的预估点数和各模型的占比。"}, {"msgs": [{"g": "Agent 工程师小组", "who": "Leo", "t": "12:25", "ts": 1797049530, "s": "t26", "text": "补一个 Flock 的用法：看板里可以给每个任务填 token 预算，到上限自动暂停", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "Leo", "t": "12:26", "ts": 1797049562, "s": "t26", "text": "跑偏的任务不会一晚上把额度烧光", "img": null, "link": null, "av": "d68d6b8fc3bc.jpg", "quote": ""}, {"g": "Agent 工程师小组", "who": "三石", "t": "12:28", "ts": 1797049681, "s": "t26", "text": "这个功能该默认打开", "img": null, "link": null, "av": "c95980ab8919.jpg", "quote": ""}], "links": [], "imgs": [], "n": 3, "groups": 1, "when": "中午", "parts": [{"id": "t26", "h": "Flock 可以给单个任务设预算"}], "section": "产品与工具", "msg_type": "工作流/技巧", "check": null, "points": [], "views": [], "topic_id": "N3", "tier": "note", "depth": "brief", "title": "Flock 可以给单个任务设预算", "brief": "在看板里给任务填 token 预算，用到上限自动暂停，跑偏的任务不会一夜烧光额度。"}, {"msgs": [{"g": "出海增长夜谈", "who": "阿哲", "t": "11:10", "ts": 1797045003, "s": "t27", "text": "被判「高度相似」的申诉有模板吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "出海增长夜谈", "who": "Jason", "t": "11:11", "ts": 1797045061, "s": "t27", "text": "没有模板。我们当时是录了一段功能对比的屏，说明哪几个功能同类应用没有，比写一大段文字管用", "img": null, "link": null, "av": "4b92a7912436.jpg", "quote": ""}], "links": [], "imgs": [], "n": 2, "groups": 1, "when": "中午", "parts": [{"id": "t27", "h": "应用被判「模板化」怎么申诉"}], "section": "资料与讨论", "msg_type": "有解问答", "check": null, "points": [], "views": [], "topic_id": "N4", "tier": "note", "depth": "brief", "title": "应用被判「高度相似」怎么申诉", "brief": "申诉过的群友说没有模板：录一段功能对比的屏，说明哪些功能同类应用没有，比文字管用。"}, {"msgs": [{"g": "Kite 中文用户群", "who": "麦子", "t": "14:10", "ts": 1797055848, "s": "t28", "text": "Kite 接青杉 2.0 的注意：kite.toml 的模型配置里把 tool_format 设成 loose，不然工具调用报格式错", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": ""}, {"g": "Kite 中文用户群", "who": "Finn", "t": "14:12", "ts": 1797055973, "s": "t28", "text": "刚好要试，谢了", "img": null, "link": null, "av": "66aa62b47a6a.jpg", "quote": ""}], "links": [], "imgs": [], "n": 2, "groups": 1, "when": "下午", "parts": [{"id": "t28", "h": "Kite 接青杉 2.0 的配置"}], "section": "产品与工具", "msg_type": "工作流/技巧", "check": null, "points": [], "views": [], "topic_id": "N5", "tier": "note", "depth": "brief", "title": "Kite 接青杉 2.0 要改一项配置", "brief": "在 kite.toml 的模型配置里把 tool_format 设为 loose，否则工具调用会报格式错误。"}, {"msgs": [{"g": "效率工具控", "who": "夏至", "t": "10:40", "ts": 1797043233, "s": "t29", "text": "推荐个本地语音转写工具 Murmur，离线跑，中英混着说也能识别", "img": null, "link": null, "av": null, "quote": ""}, {"g": "效率工具控", "who": "夏至", "t": "10:40", "ts": 1797043259, "s": "t29", "text": "1 小时的录音大概 4 分钟转完，买断 68", "img": null, "link": null, "av": null, "quote": ""}, {"g": "效率工具控", "who": "小鹿", "t": "10:42", "ts": 1797043352, "s": "t29", "text": "会议录音终于不用传到网上了", "img": null, "link": null, "av": null, "quote": ""}], "links": [], "imgs": [], "n": 3, "groups": 1, "when": "上午", "parts": [{"id": "t29", "h": "本地语音转写工具 Murmur"}], "section": "产品与工具", "msg_type": "工具/开源", "check": null, "points": [], "views": [], "topic_id": "N6", "tier": "note", "depth": "brief", "title": "本地语音转写工具 Murmur", "brief": "离线把录音转成文字，中英混说也能识别；群友说 1 小时录音约 4 分钟转完，买断 68 元。"}, {"msgs": [{"g": "独立开发者茶水间", "who": "阿北", "t": "14:45", "ts": 1797057948, "s": "t30", "text": "发产品更新邮件的可以看看 Lettera，免费档每月 3000 封，带打开率统计", "img": null, "link": null, "av": "3b69db7be1ae.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "青柠", "t": "14:47", "ts": 1797058079, "s": "t30", "text": "账单邮件也能发吗", "img": null, "link": null, "av": "a987a7b47926.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "阿北", "t": "14:48", "ts": 1797058111, "s": "t30", "text": "能，我的产品更新和账单邮件都走它，够用", "img": null, "link": null, "av": "3b69db7be1ae.jpg", "quote": "青柠：账单邮件也能发吗"}], "links": [], "imgs": [], "n": 3, "groups": 1, "when": "下午", "parts": [{"id": "t30", "h": "邮件发送服务 Lettera 的免费档"}], "section": "产品与工具", "msg_type": "工具/开源", "check": null, "points": [], "views": [], "topic_id": "N7", "tier": "note", "depth": "brief", "title": "邮件发送服务 Lettera 的免费档", "brief": "每月免费发 3000 封，带打开率统计；群友的产品更新和账单邮件都走它。"}, {"msgs": [{"g": "模型额度互助群", "who": "阿宽", "t": "16:40", "ts": 1797064813, "s": "t31", "text": "Nimbus 年付的发票能开公司抬头吗", "img": null, "link": null, "av": "3b9f6d82462c.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "老周", "t": "16:42", "ts": 1797064922, "s": "t31", "text": "能。账单页改账单信息，再重新下载发票就行，已经开出来的也能改", "img": null, "link": null, "av": "9f9a7f8f36b6.jpg", "quote": ""}], "links": [], "imgs": [], "n": 2, "groups": 1, "when": "下午", "parts": [{"id": "t31", "h": "Nimbus 年付发票能不能开公司抬头"}], "section": "资料与讨论", "msg_type": "有解问答", "check": null, "points": [], "views": [], "topic_id": "N8", "tier": "note", "depth": "brief", "title": "Nimbus 年付发票可开公司抬头", "brief": "群友解答：在账单页改账单信息后重新下载发票即可，已经开出来的也能改。"}, {"msgs": [{"g": "出海增长夜谈", "who": "Jason", "t": "14:20", "ts": 1797056422, "s": "t32", "text": "分享一个我们批量做落地页标题的表格：一列填长尾词，公式拼出标题和描述，再让模型逐行改写", "img": null, "link": null, "av": "4b92a7912436.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Jason", "t": "14:20", "ts": 1797056455, "s": "t32", "text": "", "img": null, "link": {"title": "长尾词落地页标题生成表（可复制）", "url": "https://example.com/sheets/longtail-titles"}, "av": "4b92a7912436.jpg", "quote": ""}, {"g": "出海增长夜谈", "who": "Kevin", "t": "14:22", "ts": 1797056572, "s": "t32", "text": "正需要，40 个页面我是一个个手写的", "img": null, "link": null, "av": "0aa4cef2fd14.jpg", "quote": ""}], "links": [{"title": "长尾词落地页标题生成表（可复制）", "url": "https://example.com/sheets/longtail-titles"}], "imgs": [], "n": 3, "groups": 1, "when": "下午", "parts": [{"id": "t32", "h": "批量生成落地页标题的表格"}], "section": "资料与讨论", "msg_type": "Prompt/Skill/模板", "check": null, "points": [], "views": [], "topic_id": "N9", "tier": "note", "depth": "brief", "title": "批量生成落地页标题的表格", "brief": "一位做搜索优化的群友分享：一列填长尾词，公式拼出标题和描述，再让模型逐行改写。"}, {"msgs": [{"g": "Agent 工程师小组", "who": "Leo", "t": "09:15", "ts": 1797038134, "s": "t33", "text": "", "img": null, "link": {"title": "多 Agent 工具 Flock 完成 800 万美元种子轮，将推出团队协作版", "url": "https://example.com/news/flock-seed"}, "av": "d68d6b8fc3bc.jpg", "quote": ""}], "links": [{"title": "多 Agent 工具 Flock 完成 800 万美元种子轮，将推出团队协作版", "url": "https://example.com/news/flock-seed"}], "imgs": [], "n": 1, "groups": 1, "when": "上午", "parts": [{"id": "t33", "h": "Flock 完成种子轮融资"}], "section": "行业要闻", "msg_type": "大厂/行业动向", "check": null, "points": [], "views": [], "topic_id": "W1", "tier": "news", "depth": "brief", "title": "Flock 完成 800 万美元种子轮", "brief": "转进群的报道称，这家做多 Agent 并行工具的公司将推出团队协作版；未披露估值。"}, {"msgs": [{"g": "独立开发者茶水间", "who": "木木", "t": "10:05", "ts": 1797041117, "s": "t34", "text": "Meridian 数据的调研：61% 的独立开发者每月模型支出超过 100 美元", "img": null, "link": null, "av": "d96fe92f56b0.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "木木", "t": "10:05", "ts": 1797041138, "s": "t34", "text": "", "img": null, "link": {"title": "Meridian 数据：2026 独立开发者工具支出调研（样本 1200 人）", "url": "https://example.com/news/meridian-indie-survey"}, "av": "d96fe92f56b0.jpg", "quote": ""}], "links": [{"title": "Meridian 数据：2026 独立开发者工具支出调研（样本 1200 人）", "url": "https://example.com/news/meridian-indie-survey"}], "imgs": [], "n": 2, "groups": 1, "when": "上午", "parts": [{"id": "t34", "h": "独立开发者模型支出调研"}], "section": "行业要闻", "msg_type": "榜单/数据", "check": null, "points": [], "views": [], "topic_id": "W2", "tier": "news", "depth": "brief", "title": "调研：六成独立开发者模型月支出过百", "brief": "调研机构 Meridian 数据称，61% 的受访独立开发者每月模型支出超过 100 美元，样本 1200 人。"}, {"msgs": [{"g": "小生意与投资闲聊", "who": "阿杰", "t": "09:40", "ts": 1797039625, "s": "t35", "text": "", "img": null, "link": {"title": "Corvus 新一代推理芯片出货推迟至明年二季度，封装产能不足", "url": "https://example.com/news/corvus-delay"}, "av": null, "quote": ""}], "links": [{"title": "Corvus 新一代推理芯片出货推迟至明年二季度，封装产能不足", "url": "https://example.com/news/corvus-delay"}], "imgs": [], "n": 1, "groups": 1, "when": "上午", "parts": [{"id": "t35", "h": "Corvus 新一代推理芯片推迟出货"}], "section": "宏观与市场", "msg_type": "大厂/行业动向", "check": null, "points": [], "views": [], "topic_id": "W3", "tier": "news", "depth": "brief", "title": "芯片公司 Corvus 新品推迟出货", "brief": "转发的报道称新一代推理芯片的出货推迟到明年二季度，原因是封装产能不足。"}, {"msgs": [{"g": "效率工具控", "who": "Tina", "t": "16:20", "ts": 1797063640, "s": "t36", "text": "青杉开放平台新用户送 1000 万 token，12 月 31 日前注册", "img": null, "link": null, "av": null, "quote": ""}, {"g": "效率工具控", "who": "Tina", "t": "16:20", "ts": 1797063651, "s": "t36", "text": "", "img": null, "link": {"title": "青杉开放平台公告：新用户赠送 1000 万 token", "url": "https://example.com/qingshan/notice-gift"}, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "麦子", "t": "18:05", "ts": 1797069904, "s": "t37", "text": "青杉送的 1000 万 token 有效期是 30 天，别领了放着", "img": null, "link": null, "av": "600c8c51c4a5.jpg", "quote": ""}], "links": [{"title": "青杉开放平台公告：新用户赠送 1000 万 token", "url": "https://example.com/qingshan/notice-gift"}], "imgs": [], "n": 3, "groups": 2, "when": "下午", "parts": [{"id": "t36", "h": "青杉送新用户 1000 万 token"}, {"id": "t37", "h": "青杉赠送的 token 有效期 30 天"}], "section": "活动与机会", "msg_type": "优惠/福利", "check": null, "points": [], "views": [], "topic_id": "W4", "tier": "news", "depth": "brief", "title": "国产模型青杉送新用户 1000 万 token", "brief": "开放平台公告：12 月 31 日前注册的新用户可领；群友提醒赠送的 token 有效期只有 30 天。"}, {"msgs": [{"g": "Agent 工程师小组", "who": "三石", "t": "20:30", "ts": 1797078626, "s": "t38", "text": "", "img": null, "link": {"title": "语音公司 Sonant 开源实时语音模型：延迟 300 毫秒以内，可商用", "url": "https://example.com/news/sonant-open"}, "av": "c95980ab8919.jpg", "quote": ""}], "links": [{"title": "语音公司 Sonant 开源实时语音模型：延迟 300 毫秒以内，可商用", "url": "https://example.com/news/sonant-open"}], "imgs": [], "n": 1, "groups": 1, "when": "晚上", "parts": [{"id": "t38", "h": "Sonant 开源实时语音模型"}], "section": "产品与工具", "msg_type": "模型发布", "check": null, "points": [], "views": [], "topic_id": "W5", "tier": "news", "depth": "brief", "title": "语音公司 Sonant 开源实时语音模型", "brief": "转发的报道称延迟在 300 毫秒以内，许可允许商用；未提支持哪些语言。"}, {"msgs": [{"g": "AI 编程实战群", "who": "Ray", "t": "08:20", "ts": 1797034812, "s": "t39", "text": "Stratus 云昨晚华东区挂了 47 分钟，复盘出来了，是网络配置变更", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "Ray", "t": "08:20", "ts": 1797034820, "s": "t39", "text": "", "img": null, "link": {"title": "Stratus 云：12 月 11 日华东区故障复盘", "url": "https://example.com/news/stratus-postmortem"}, "av": null, "quote": ""}], "links": [{"title": "Stratus 云：12 月 11 日华东区故障复盘", "url": "https://example.com/news/stratus-postmortem"}], "imgs": [], "n": 2, "groups": 1, "when": "上午", "parts": [{"id": "t39", "h": "Stratus 云华东区故障复盘"}], "section": "行业要闻", "msg_type": "服务异动/故障", "check": null, "points": [], "views": [], "topic_id": "W6", "tier": "news", "depth": "brief", "title": "Stratus 云华东区周五晚故障 47 分钟", "brief": "官方复盘称原因是一次网络配置变更；转进群的消息没有提到补偿方案。"}, {"msgs": [{"g": "出海增长夜谈", "who": "Zoe", "t": "17:30", "ts": 1797067832, "s": "t40", "text": "", "img": null, "link": {"title": "短视频平台闪映 12 月 20 日起开放小程序内购：抽成 15%，首年流水 100 万元以内减半", "url": "https://example.com/news/shanying-iap"}, "av": "fd7f98214536.jpg", "quote": ""}], "links": [{"title": "短视频平台闪映 12 月 20 日起开放小程序内购：抽成 15%，首年流水 100 万元以内减半", "url": "https://example.com/news/shanying-iap"}], "imgs": [], "n": 1, "groups": 1, "when": "下午", "parts": [{"id": "t40", "h": "短视频平台闪映开放小程序内购"}], "section": "行业要闻", "msg_type": "大厂/行业动向", "check": null, "points": [], "views": [], "topic_id": "W7", "tier": "news", "depth": "brief", "title": "短视频平台闪映将开放小程序内购", "brief": "转发的报道称 12 月 20 日起开放，抽成 15%，首年流水 100 万元以内减半。"}, {"msgs": [{"g": "望京创业饭搭子", "who": "蓝山", "t": "07:50", "ts": 1797033041, "s": "t41", "text": "今天去爬香炉峰，有一起的吗", "img": null, "link": null, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "陈皮", "t": "07:51", "ts": 1797033070, "s": "t41", "text": "零下 5 度爬山，是个狠人", "img": null, "link": null, "av": "6c79d6c7f23c.jpg", "quote": ""}, {"g": "望京创业饭搭子", "who": "蓝山", "t": "07:52", "ts": 1797033177, "s": "t41", "text": "山上没风，比在家坐着暖和", "img": null, "link": null, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "陈皮", "t": "07:54", "ts": 1797033265, "s": "t41", "text": "我选择在家坐着", "img": null, "link": null, "av": "6c79d6c7f23c.jpg", "quote": ""}], "links": [], "imgs": [], "n": 4, "groups": 1, "when": "上午", "parts": [{"id": "t41", "h": "周末爬山闲聊"}], "section": "资料与讨论", "msg_type": "其他", "check": null, "points": [], "views": [], "topic_id": "t41", "tier": "rest", "reason": "闲聊", "depth": "brief", "title": "周末爬山闲聊", "brief": "两位群友聊周末去哪爬山、山上风大不大。"}, {"msgs": [{"g": "模型额度互助群", "who": "柚子", "t": "18:50", "ts": 1797072615, "s": "t42", "text": "【Max 拼车】5 人一车，每人每月 49，稳定不掉线，新规后照样用，私聊上车", "img": null, "link": null, "av": null, "quote": ""}, {"g": "模型额度互助群", "who": "老周", "t": "18:51", "ts": 1797072665, "s": "t42", "text": "昨天刚封了一批合用的，还发？", "img": null, "link": null, "av": "9f9a7f8f36b6.jpg", "quote": ""}, {"g": "模型额度互助群", "who": "Mona", "t": "18:51", "ts": 1797072715, "s": "t42", "text": "管理员踢一下", "img": null, "link": null, "av": "6d30cf0ac572.jpg", "quote": ""}], "links": [], "imgs": [], "n": 3, "groups": 1, "when": "晚上", "parts": [{"id": "t42", "h": "有人发 Max 账号拼车广告"}], "section": "活动与机会", "msg_type": "其他", "check": null, "points": [], "views": [], "topic_id": "t42", "tier": "rest", "reason": "推广", "depth": "brief", "title": "有人发 Max 账号拼车广告", "brief": "一条合用 Max 账号的招募广告，没有可核实的内容。"}, {"msgs": [{"g": "AI 编程实战群", "who": "土豆", "t": "19:40", "ts": 1797075612, "s": "t43", "text": "听说 Lumen 下周要出大招", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "鱼丸", "t": "19:40", "ts": 1797075655, "s": "t43", "text": "什么大招", "img": null, "link": null, "av": null, "quote": ""}, {"g": "AI 编程实战群", "who": "土豆", "t": "19:42", "ts": 1797075742, "s": "t43", "text": "不知道，反正很大", "img": null, "link": null, "av": null, "quote": "鱼丸：什么大招"}, {"g": "AI 编程实战群", "who": "Sam", "t": "19:42", "ts": 1797075774, "s": "t43", "text": "……", "img": null, "link": null, "av": null, "quote": ""}], "links": [], "imgs": [], "n": 4, "groups": 1, "when": "晚上", "parts": [{"id": "t43", "h": "「听说 Lumen 下周要出大招」"}], "section": "行业要闻", "msg_type": "模型爆料/传闻", "check": null, "points": [], "views": [], "topic_id": "t43", "tier": "rest", "reason": "没有具体信息", "depth": "brief", "title": "「听说 Lumen 下周要出大招」", "brief": "有人说 Lumen 下周有大动作，被追问后说不出具体内容。"}, {"msgs": [{"g": "望京创业饭搭子", "who": "蓝山", "t": "15:20", "ts": 1797060005, "s": "t44", "text": "帮朋友问：望京附近一居室，预算 6500 以内，1 月初入住，有房源的私聊", "img": null, "link": null, "av": null, "quote": ""}, {"g": "望京创业饭搭子", "who": "陈皮", "t": "15:22", "ts": 1797060136, "s": "t44", "text": "帮顶", "img": null, "link": null, "av": "6c79d6c7f23c.jpg", "quote": ""}], "links": [], "imgs": [], "n": 2, "groups": 1, "when": "下午", "parts": [{"id": "t44", "h": "望京求租一居室"}], "section": "资料与讨论", "msg_type": "其他", "check": null, "points": [], "views": [], "topic_id": "t44", "tier": "rest", "reason": "与读者无关", "depth": "brief", "title": "望京求租一居室", "brief": "有人在望京群里找一居室，和工作无关。"}, {"msgs": [{"g": "独立开发者茶水间", "who": "阿北", "t": "12:30", "ts": 1797049827, "s": "t45", "text": "下午 2 点的周六聚还有 2 个空位，临时想来的直接来山丘咖啡二楼", "img": null, "link": null, "av": "3b69db7be1ae.jpg", "quote": ""}, {"g": "独立开发者茶水间", "who": "青柠", "t": "12:30", "ts": 1797049851, "s": "t45", "text": "我在路上了", "img": null, "link": null, "av": "a987a7b47926.jpg", "quote": ""}], "links": [], "imgs": [], "n": 2, "groups": 1, "when": "中午", "parts": [{"id": "t45", "h": "周六聚当天补位的通知"}], "section": "活动与机会", "msg_type": "活动/直播", "check": null, "points": [], "views": [], "topic_id": "t45", "tier": "rest", "reason": "已过期", "depth": "brief", "title": "周六聚当天补位的通知", "brief": "周六下午的线下聚会临时还有两个空位；活动已经结束。"}];
+const META = {"issue": "12月13日 周日", "period": "20261213", "today": "Nimbus 官方确认周二起编程额度按周发点，价格不变，年付账号沿用旧规则；编程工具 Kite 0.9.0 会误删未跟踪的文件，0.9.1 已修复。", "stats": [[10, "个群"], [187, "条消息"], [45, "个话题"], [30, "条", "mu"]], "img_base": "raw/images/", "av_base": "raw/avatars/", "static": true, "periods": [{"n": "20261214", "href": "../20261214/reader.html"}, {"n": "20261213", "href": "../20261213/reader.html"}, {"n": "20261212", "href": "../20261212/reader.html"}]};
+const CHAT = window.CHAT || null;
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');   // 聊天里的链接只放行 http/https，javascript: 之类不给点
+const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const hue = (s) => [...s].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
+const $ = (id) => document.getElementById(id);
+// 把一条滚到它所在那一栏的可见处。不用 scrollIntoView：页面嵌在别的网页里时，它会连外面的页面一起滚
+const scrollInto = (el, block = 'nearest') => {
+  const box = el && el.closest('.sc'); if (!box) return;
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  box.scrollTop += block === 'center' ? r.top - b.top - (box.clientHeight - r.height) / 2 : r.top < b.top ? r.top - b.top : r.bottom > b.bottom ? r.bottom - b.bottom : 0;
+};
+const GC = { 头条: 'var(--must)', 日程: 'var(--c2)', 主题: 'var(--c5)', 速记: 'var(--c6)', 外部消息: 'var(--c4)' };   // 五块的颜色；没收的用灰
+const gc = (g) => GC[g] || 'var(--mute)';
+const grpOf = (c) => GROUPS.find(([, cs]) => cs.includes(c))?.[0] || '';
+const scOf = (c) => (c.tier === 'lead' ? 'var(--must)' : gc(grpOf(c)));
+
+/* 列表顺序：今日总览 → 头条 → 日程 → 主题 → 速记 → 外部消息 → 没收的（收在最底下）；翻页按 PAGES 的顺序走 */
+const LEAD = ITEMS.filter((c) => c.tier === 'lead'), PICK = ITEMS.filter((c) => c.tier !== 'rest'), REST = ITEMS.filter((c) => c.tier === 'rest');
+const MUST = LEAD;
+const REASONS = [...new Set(REST.map((c) => c.reason))].sort((a, b) => REST.filter((c) => c.reason === b).length - REST.filter((c) => c.reason === a).length);
+const isBrief = (c) => c.depth === 'brief';
+let GROUPS, SEQ, PAGES, PG, restOpen = false;
+const byId = Object.fromEntries(ITEMS.map((c) => [c.topic_id, c]));
+function build() {
+  const by = (t) => PICK.filter((c) => c.tier === t);
+  const rest = REASONS.map((r) => [`没收 · ${r}`, REST.filter((c) => c.reason === r), false, true]);
+  GROUPS = [['头条', LEAD, true], ['日程', by('cal')], ['主题', by('thread')], ['速记', by('note')], ['外部消息', by('news')], ...rest].filter(([, cs]) => cs.length);
+  SEQ = GROUPS.flatMap(([, cs]) => cs);
+  // 翻页单位：今日总览 → 头条、主题每条一页 → 日程、速记、外部消息各合成一页（页里 J/K 逐条移动高亮）；没收的展开了才进翻页顺序
+  PAGES = [{ k: 'home' }, ...GROUPS.filter((x) => !x[3] || restOpen).flatMap(([g, cs]) => [...cs.filter((c) => !isBrief(c)).map((c) => ({ k: c.topic_id, c })), ...(cs.some(isBrief) ? [{ k: `flash:${g}`, g, cs: cs.filter(isBrief) }] : [])])];
+  PG = Object.fromEntries(PAGES.map((p) => [p.k, p]));
+}
+build();
+const posOf = (c) => { const same = SEQ.filter((x) => (x.tier === 'rest') === (c.tier === 'rest')); return `${same.indexOf(c) + 1} / ${same.length}`; };   // 第几条：报的和没收的各数各的
+const calT = (p) => p.cs.every((c) => c.tier === 'cal');   // 日程页排成表：日期、活动、怎么参加
+const flashOf = (id) => PAGES.find((p) => p.cs?.some((c) => c.topic_id === id));
+const HTTP = location.protocol.startsWith('http') && !META.static;   // 从本机网站打开。静态导出的示例（META.static）没有网站可问，按文件相对路径走
+const FBKEY = `群聊简报多报少报:${META.period}`;
+const KEY = `群聊简报已读:${META.period}`;   // 期号带年份，一年后同一天不会串
+let read = new Set(); try { read = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+let sel = 'home', cur = null, filter = 'all', q = '', gf = '';   // gf：只看这个群的条目（右栏群热度榜里点的）   // sel：当前页；cur：快讯页里高亮的那条
+
+function visible() {
+  const k = q.trim().toLowerCase();
+  return SEQ.filter((c) => (filter === 'all' || !read.has(c.topic_id) || c.topic_id === sel || c.topic_id === cur) && (!k || (c.title + c.brief).toLowerCase().includes(k)) && (!gf || c.msgs.some((m) => m.g === gf)));
+}
+// 方块里的图标：按消息类型（提示词里定的那套），认不出的按栏目
+const SV = (d) => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const TYPE_ICON = {
+  '价格/额度调整': '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+  '安全预警': '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v5M12 16.5h.01"/>',
+  '服务异动/故障': '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  '社区切身通知': '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  '辟谣/核实': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/>',
+  '风控封号': '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  '优惠/福利': '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S9 8 12 8s6-1 6-1.5S14 4 12 8"/>',
+  '合作/招聘': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  '商业线索': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>',
+  '活动/直播': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  '宏观动向': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  '市场行情': '<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
+  '政策/财税/合规': '<path d="M12 3v18M6 21h12M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',
+  '大厂/行业动向': '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>',
+  '榜单/数据': '<path d="M3 21h18M6 17v-6M11 17V6M16 17v-4"/>',
+  '模型爆料/传闻': '<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2.5 2c-.4.2-.5.5-.5 1M12 14.5h.01"/>',
+  'Prompt/Skill/模板': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>',
+  '工具/开源': '<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+  '模型发布': '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  '实测/横评': '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.3 15h9.4"/>',
+  '工作流/技巧': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v4a3 3 0 0 0 3 3H14"/>',
+  '案例/踩坑复盘': '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  '有解问答': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  '深度资料/访谈': '<path d="M3 5h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+  '观点争论': '<path d="M3 4h12v9H8l-5 4z"/><path d="M18 8h3v12l-5-4H9v-3"/>',
+};
+const SEC_ICON = { 风险与变动: '安全预警', 活动与机会: '活动/直播', 宏观与市场: '市场行情', 行业要闻: '大厂/行业动向', 产品与工具: '工具/开源', 实战与复盘: '实测/横评', 资料与讨论: '深度资料/访谈' };
+const iconOf = (c) => TYPE_ICON[c.msg_type] || TYPE_ICON[SEC_ICON[c.section]] || '<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>';
+function rowHtml(c, cls) {
+  const th = `<span class="th">${SV(iconOf(c))}</span>`;
+  return `<button type="button" role="option" class="${cls}" data-id="${c.topic_id}" aria-selected="${cls.includes(' on')}" style="--sc:${scOf(c)}" title="${esc(c.msg_type || c.section)} · ${c.n} 条原话">${th}<span class="tx"><span class="tt">${esc(c.title)}</span></span></button>`;
+}
+function renderList() {
+  const vis = new Set(visible().map((c) => c.topic_id));
+  $('cnt').textContent = [...vis].filter((id) => restOpen || byId[id].tier !== 'rest').length;
+  const home = `<button type="button" role="option" class="it homeit${sel === 'home' ? ' on' : ''}" data-id="home"><span class="tt">今日总览</span></button>`;
+  const on = (c) => c.topic_id === sel || c.topic_id === cur;
+  const html = GROUPS.map(([g, cs, must, rest]) => { const r = rest && !restOpen ? [] : cs.filter((c) => vis.has(c.topic_id)); return r.length ? `<div class="gh2${must ? ' must' : ''}" style="--sc:${must ? 'var(--must)' : gc(g)}"><span>${esc(g)}</span><span>${r.length}</span></div>${r.map((c) => rowHtml(c, `it${on(c) ? ' on' : ''}${read.has(c.topic_id) ? ' read' : ''}${isBrief(c) && !must ? ' short' : ''}`)).join('')}` : ''; }).join('');
+  $('lb').innerHTML = (gf ? `<div class="gfc">只看<b>${esc(gf)}</b><button type="button" data-gf="" aria-label="不再只看这个群">×</button></div>` : '') + home + (html || '<div class="empty">没有符合的条目</div>') + (REST.length ? `<button type="button" class="it restt${restOpen ? ' open' : ''}" data-rest><span class="tt">没收的 ${REST.length} 条</span><i class="chev"></i></button>` : '');
+  scrollInto($('lb').querySelector('.it.on'));
+  const n = PICK.filter((c) => read.has(c.topic_id)).length;   // 已读进度只算精选
+  $('pbi').style.width = `${(n / (PICK.length || 1)) * 100}%`; $('pbt').textContent = `已读 ${n} / ${PICK.length}`;
+}
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const CHECK = { 有出入: ['有出入', ''] };   // 群里说法和公开信息对不上
+// 今日交流：放在今日两句话和头条后面
+const TALK = [['waiting', '等你回'], ['todos', '待办'], ['people', '和谁聊了']];
+function showTalk(key) {   // 右栏换成这一行依据的那段聊天，依据的消息高亮
+  const [k, i] = key.split(':'), x = CHAT.rows[k][+i], src = new Set(x.src || []);
+  const s = CHAT.sessions.find((y) => y.msgs.some((m) => src.has(m.id))); if (!s) return;
+  document.querySelectorAll('[data-talk].on').forEach((b) => b.classList.remove('on')); document.querySelector(`[data-talk="${key}"]`)?.classList.add('on');
+  $('chh').innerHTML = `<b>${s.kind === '私聊' ? '私聊原话' : '群里和你有关的'} · ${s.msgs.filter((m) => m.id).length} 条</b><div class="gts"><span class="gt${s.kind === '私聊' ? ' pv' : ''}">${esc(s.name)}</span></div>`;
+  $('cb').innerHTML = s.msgs.map((m) => `<div class="bb${m.id ? '' : ' ctx'}${src.has(m.id) ? ' hit' : ''}"${src.has(m.id) ? ' data-hit' : ''}><div class="av" style="background:${m.me ? 'var(--acc)' : `hsl(${hue(m.who)} 40% 56%)`}">${esc(m.me ? '我' : Array.from(m.who)[0] || '?')}</div><div style="min-width:0"><div class="who">${esc(m.me ? '我' : m.who)}<span>${m.t}</span></div><div class="bub">${esc(m.text) || '<span style="color:#999">[非文本消息]</span>'}</div>${m.quote ? `<div class="qq">${esc(m.quote)}</div>` : ''}</div></div>`).join('');
+  scrollInto($('cb').querySelector('[data-hit]'), 'center');
+}
+// 右栏：一条的群聊原话。同一个人连发，只在第一条显示头像和名字，后面的照旧是气泡、左边留出头像的位置（像转发的聊天记录那样）
+// 群里转发的链接做成卡片（12-09 用户：不要白底细线框）：左边来源方块（认得的平台写一个字、配平台色，认不得的放链接图标），右边两行标题 + 来源和域名
+const SRC = [[/(^|\.)mp\.weixin\.qq\.com$/, '公众号', '#07c160', '公'], [/(^|\.)xiaoyuzhoufm\.com$/, '小宇宙', '#ff6b3d', '播'], [/(^|\.)(b23\.tv|bilibili\.com)$/, 'B 站', '#fb7299', 'B'],
+  [/(^|\.)(x\.com|twitter\.com)$/, 'X', '#14171a', 'X'], [/(^|\.)github\.com$/, 'GitHub', '#24292f', 'G'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube', '#ff0033', 'Y'],
+  [/(^|\.)zhihu\.com$/, '知乎', '#1772f6', '知'], [/(^|\.)(feishu\.cn|larksuite\.com)$/, '飞书', '#3370ff', '飞'], [/(^|\.)(xiaohongshu\.com|xhslink\.com)$/, '小红书', '#ff2442', '红'], [/(^|\.)douyin\.com$/, '抖音', '#111', '抖']];
+const LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
+function linkCard(l) {
+  const u = safeUrl(l.url), h = host(l.url), src = SRC.find(([re]) => re.test(h));
+  const ic = src ? `<span class="li" style="background:${src[2]}">${src[3]}</span>` : `<span class="li gen">${LINK_SVG}</span>`;
+  const sub = [src ? src[1] : '', h].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+  const body = `${ic}<span class="lt"><b>${esc(l.title || l.url || '链接')}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+  return u === '#' ? `<span class="lk2 nolink">${body}</span>` : `<a class="lk2" href="${esc(u)}" target="_blank" rel="noreferrer">${body}<i class="go">↗</i></a>`;
+}
+function renderChat(c) {
+  const bySrc = (c.parts || []).length > 1, msgs = c.msgs;   // 几段讨论合成的条目：一段一块，块头写这段在聊什么、哪个群
+  const groups = [...new Set(msgs.map((m) => m.g))], ptitle = Object.fromEntries((c.parts || []).map((x) => [x.id, x.h]));
+  // 一个群：群名标签放栏头；多个群：栏头只写几个群，群名标签做成正文里吸顶的分隔，不重复列两遍
+  $('chh').innerHTML = groups.length > 1 ? `<b>群聊原话 · ${c.msgs.length} 条 · ${groups.length} 个群</b>` : `<b>群聊原话 · ${c.msgs.length} 条</b><div class="gts"><span class="gt">${esc(groups[0] || '')}</span></div>`;
+  let g = '', h = '', prev = null, s = '';
+  for (const m of msgs) {
+    if (bySrc && m.s !== s) { s = m.s; h += `<div class="ph" data-s="${s}"><b>${esc(ptitle[s] || '')}</b>${[...new Set(msgs.filter((x) => x.s === s).map((x) => x.g))].map((x) => `<span class="gt">${esc(x)}</span>`).join('')}</div>`; prev = null; }
+    if (bySrc) g = m.g;
+    if (groups.length > 1 && m.g !== g) { g = m.g; h += `<div class="gh"><span class="gt">${esc(g)}</span></div>`; prev = null; }
+    const cont = prev && prev.who === m.who; prev = m;
+    const av = cont ? '<div class="av sp"></div>' : m.av ? `<img class="av" src="${META.av_base}${m.av}" alt="">` : `<div class="av" style="background:hsl(${hue(m.who)} 40% 56%)">${esc(Array.from(m.who)[0] || '?')}</div>`;
+    h += `<div class="bb${cont ? ' cont' : ''}">${av}<div style="min-width:0">${cont ? '' : `<div class="who">${esc(m.who)}<span>${m.t}</span></div>`}
+      <div class="bub${m.link && !m.text && !m.img ? ' lkb' : ''}">${m.text ? esc(m.text) : ''}${m.img ? `<img src="${META.img_base}${m.img}" alt="" loading="lazy">` : ''}${m.link ? linkCard(m.link) : ''}${!m.text && !m.img && !m.link ? '<span style="color:#999">[非文本消息]</span>' : ''}</div>
+      ${m.quote ? `<div class="qq">${esc(m.quote)}</div>` : ''}</div></div>`;
+  }
+  $('cb').innerHTML = h; $('cb').scrollTop = 0;
+}
+// 多报 / 少报：记在浏览器里；从本机网站打开时同时记进数据目录的 feedback.jsonl，第二天选编时参考
+let FB = {}; try { FB = JSON.parse(localStorage.getItem(FBKEY) || '{}'); } catch (e) {}
+const FB_IC = { up: '<path d="M7 11v9H4v-9zM7 11l4-8a2.5 2.5 0 0 1 2.5 3l-.8 4H19a2 2 0 0 1 2 2.3l-1 5.5a2 2 0 0 1-2 1.7H7"/>', down: '<path d="M17 13V4h3v9zM17 13l-4 8a2.5 2.5 0 0 1-2.5-3l.8-4H5a2 2 0 0 1-2-2.3l1-5.5A2 2 0 0 1 6 4.5h11"/>' };
+const fbHtml = (c) => (`<span class="fb">${[['up', '这类以后多报（按 =）'], ['down', '这类以后少报（按 -）']].map(([k, t]) => `<button type="button" data-fb="${k}" class="${FB[c.topic_id] === k ? 'on' : ''}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24">${FB_IC[k]}</svg></button>`).join('')}</span>`);
+function setFb(k) {
+  const c = PG[sel]?.c || byId[cur]; if (!c) return;   // 整页的条目，或合成页里高亮的那一条
+  if (FB[c.topic_id] === k) delete FB[c.topic_id]; else FB[c.topic_id] = k;
+  try { localStorage.setItem(FBKEY, JSON.stringify(FB)); } catch (e) {}
+  $('db').querySelectorAll('[data-fb]').forEach((b) => b.classList.toggle('on', FB[c.topic_id] === b.dataset.fb));
+  $('db').querySelector(`.fi[data-pick="${c.topic_id}"]`)?.setAttribute('data-fbv', FB[c.topic_id] || '');
+  if (HTTP) fetch('/api/feedback', { method: 'POST', body: JSON.stringify({ issue: META.period, id: c.topic_id, block: c.tier, title: c.title, rating: { up: 'more', down: 'less' }[FB[c.topic_id]] || 'none' }) }).catch(() => {});
+}
+function flashHtml(p) {
+  return `<article class="art nw nw2 fl" style="--sc:${gc(p.g)}"><p class="kick"><span class="sec">${esc(p.g)}</span><span>${p.cs.length} 条</span></p><h1>${esc(p.g.replace('没收 · ', ''))}</h1>
+    <div class="fls${calT(p) ? ' calt' : ''}">${p.cs.map((c) => `<button type="button" class="fi${c.topic_id === cur ? ' on' : ''}${read.has(c.topic_id) ? ' read' : ''}" data-pick="${c.topic_id}" data-fbv="${FB[c.topic_id] || ''}">${calT(p) ? `<time>${esc(c.cal.when)}</time><b>${esc(c.title)}</b><span>${esc(c.cal.how)}</span>` : `<b>${esc(c.title)}</b><span>${rich(c.brief)}</span>`}</button>`).join('')}</div></article>`;
+}
+// 各群热度：这期条目引用了这个群多少句原话、涉及几条条目，多的在前
+const GRP = (() => { const m = new Map(); ITEMS.forEach((c) => { const seen = new Set(); c.msgs.forEach((x) => { const g = m.get(x.g) || { g: x.g, n: 0, k: 0 }; g.n++; if (!seen.has(x.g)) { seen.add(x.g); g.k++; } m.set(x.g, g); }); }); return [...m.values()].sort((a, b) => b.n - a.n); })();
+const rankHtml = () => { const mx = GRP[0]?.n || 1; return `<div class="rk">${GRP.map((g) => `<button type="button" class="${g.g === gf ? 'on' : ''}" data-gf="${esc(g.g)}"><span class="gn">${esc(g.g)}</span><span class="gc">${g.k} 条 · ${g.n} 句</span><span class="gb"><i style="width:${(g.n / mx) * 100}%"></i></span></button>`).join('')}</div>`; };
+function renderDetail() {
+  const p = PG[sel], pi = PAGES.indexOf(p);
+  $('prev').disabled = pi <= 0; $('next').disabled = pi >= PAGES.length - 1;
+  if (sel === 'home') {
+    $('crumb').innerHTML = '<b>今日总览</b>'; $('pos').textContent = `共 ${PICK.length} 条`;
+    $('db').innerHTML = home(); $('db').scrollTop = 0;
+    $('chh').innerHTML = `<b>本期群热度</b><span>${GRP.length} 个群</span>`; $('cb').innerHTML = rankHtml();
+    return;
+  }
+  if (p.cs) {
+    $('crumb').innerHTML = `<b>${esc(p.g)}</b>`;
+    $('db').innerHTML = flashHtml(p); $('db').scrollTop = 0;
+    moveCur(cur, true);
+    return;
+  }
+  const c = p.c;
+  $('crumb').innerHTML = `${esc(grpOf(c))} / <b>${esc(c.title)}</b>`;
+  $('pos').textContent = posOf(c);
+  $('db').innerHTML = artT(c); $('db').scrollTop = 0;
+  renderChat(c);
+}
+function markRead(id) { read.add(id); try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch (e) {} }
+// 快讯页里换高亮：只改高亮、右栏和左栏，不重画中栏（不丢滚动位置）
+function moveCur(id, first) {
+  cur = id; markRead(id);
+  $('db').querySelectorAll('.fi').forEach((b) => { const on = b.dataset.pick === id; b.classList.toggle('on', on); if (on) { b.classList.add('read'); scrollInto(b, first ? 'center' : 'nearest'); } });
+  $('pos').textContent = posOf(byId[id]);
+  renderChat(byId[id]); renderList();
+}
+// 选中：总览、一条完整条目、一页快讯（flash:栏目），或者短条目本身（打开它所在的快讯页并高亮它）
+function select(id) {
+  if (byId[id]?.tier === 'rest' && !restOpen) { restOpen = true; build(); }
+  if (id !== 'home' && !PG[id] && !flashOf(id)) id = 'home';
+  const fp = !PG[id] && flashOf(id);
+  if (fp) { sel = fp.k; cur = id; } else if (PG[id]?.cs) { sel = id; cur = PG[id].cs[0].topic_id; } else { sel = id; cur = null; if (id !== 'home') markRead(id); }
+  renderList(); renderDetail(); readBar();
+}
+// 中栏顶上一道细线：这一页读到哪
+function readBar() { const d = $('db'), m = d.scrollHeight - d.clientHeight; $('rpi').style.width = `${m > 8 ? (d.scrollTop / m) * 100 : 100}%`; }
+$('db').addEventListener('scroll', readBar, { passive: true });
+// 翻页：长条目先往下滚一屏，到底了再到下一页；快讯页里先逐条移动高亮
+function step(d) {
+  const p = PG[sel];
+  if (p.cs) {
+    const j = p.cs.findIndex((c) => c.topic_id === cur) + d;
+    if (j >= 0 && j < p.cs.length) return moveCur(p.cs[j].topic_id);
+  } else {
+    const db = $('db');
+    if (d > 0 && db.scrollTop + db.clientHeight < db.scrollHeight - 8) return db.scrollBy({ top: db.clientHeight * 0.85, behavior: 'smooth' });
+    if (d < 0 && db.scrollTop > 8) return db.scrollBy({ top: -db.clientHeight * 0.85, behavior: 'smooth' });
+  }
+  jump(d);
+}
+function jump(d) {   // 直接到上一页或下一页（标题栏的 ↑↓ 用它）
+  const t = PAGES[PAGES.indexOf(PG[sel]) + d]; if (!t) return;
+  if (t.cs) select(t.cs[d > 0 ? 0 : t.cs.length - 1].topic_id); else select(t.k);
+}
+
+// ===== 条目正文 =====
+function artParts(c) {
+  const im = c.imgs.slice(0, 6), more = c.imgs.length - im.length;
+  return {
+    // 标题上方这一行每条都有（哪一块 · 第几条 · 多报少报），标题不再上下跳；有出入放在一句话正下方
+    top: `<p class="kick"><span class="sec">${esc(grpOf(c))}</span><span>${posOf(c)}</span>${fbHtml(c)}</p><h1>${esc(c.title)}</h1><p class="one">${rich(c.brief)}</p>${CHECK[c.check?.status] ? `<div class="ver ${CHECK[c.check.status][1]}"><b>${CHECK[c.check.status][0]}</b><span>${rich(c.check.note)}</span></div>` : ''}`,
+    imgs: im.length ? `<h3 class="sl">图片</h3><div class="strip">${im.map((f) => `<img src="${META.img_base}${f}" alt="" loading="lazy">`).join('')}${more > 0 ? `<span class="more">+${more}</span>` : ''}</div>` : '',
+    links: c.links.length ? `<h3 class="sl">链接</h3><div class="lks">${c.links.map((l) => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noreferrer">${esc(l.title || l.url)}<small class="dom">${esc(host(l.url))}</small></a>`).join('')}</div>` : '',
+  };
+}
+// 条目正文用卡片框表格（改写自 Coss UI 的 CardFrame Table）：要点一张表（标签｜句子），群里说一张表（标签｜句子｜谁说的）
+function artT(c) {
+  const q = artParts(c), P = c.points || [], V = c.views || [];
+  const kw = (xs) => ` style="width:${Math.min(6, Math.max(3, ...xs.map((x) => Array.from(x || '').length))) * 16 + 26}px"`;   // 标签列按最长的标签定宽（按正文 15px 粗体算，表头字小不能用 em），三四个字的标签不折行
+  const facts = P.length ? `<div class="cf"><table><thead><tr><th class="k"${kw(P.map((x) => x.label))}>要点</th><th></th></tr></thead><tbody>${P.map((x) => `<tr><td class="k">${esc(x.label)}</td><td>${rich(x.text)}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const views = V.length ? `<div class="cf"><table><thead><tr><th class="k"${kw(V.map((x) => x.tag).concat('群里说'))}>群里说</th><th></th></tr></thead><tbody>${V.map((x) => `<tr><td class="k">${esc(x.tag)}</td><td>${rich(x.text)}</td></tr>`).join('')}</tbody></table></div>` : '';
+  return `<article class="art nw nw2" style="--sc:${scOf(c)}">${q.top}${facts}${views}${q.imgs}${q.links}</article>`;
+}
+// 今日交流用折叠摘要（改写自 ecomcn 的 Summary-Row Accordion）：一人一行，右边一行预览，有事的标「N 件事」；第一个人默认展开
+function talkBody(ps) {
+  return `<div class="ta">${ps.map((r, i) => `<details class="tai"${i ? '' : ' open'}><summary data-talk="${r.key}">${avatar(r)}<b>${esc(r.name)}</b><span class="pv">${esc(r.sum || r.acts[0]?.text || '')}</span>${r.acts.length ? `<em>${r.acts.length} 件事</em>` : ''}<i class="chev"></i></summary><div class="tab">${r.sum ? `<p>${esc(r.sum)}</p>` : ''}${actsHtml(r)}</div></details>`).join('')}</div>`;
+}
+// 展开带弹簧回弹，收起干脆收。SPRING 是一条弹簧曲线（略过冲再回落），箭头旋转用同一条
+const SPRING = 'linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.088 30.7%, 1.008 39.5%, 0.987 43.3%, 0.978 47.1%, 0.981 54%, 1 66.2%, 1.003 77.9%, 1)';
+document.documentElement.style.setProperty('--spring', SPRING);
+function toggleTalk(d) {
+  const box = d.querySelector('.tab');
+  box.getAnimations().forEach((a) => a.cancel());
+  if (d.open) {
+    const h = box.offsetHeight; d.classList.add('closing');
+    box.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { d.open = false; d.classList.remove('closing'); };
+  } else {
+    d.open = true; const h = box.offsetHeight;
+    box.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 620, easing: SPRING });
+  }
+}
+
+// ===== 今日总览 =====
+// 今日交流按人（或群）合并：一人一项，摘要来自「和谁聊了」，这个人的等你回、待办挂在下面；有事要办的排前面
+function talkPeople() {
+  if (!CHAT || CHAT.rows.error) return [];
+  const by = new Map();
+  TALK.forEach(([k, label]) => (CHAT.rows[k] || []).forEach((x, i) => {
+    const src = new Set(x.src || []), s = CHAT.sessions.find((y) => y.msgs.some((m) => src.has(m.id))) || { kind: '私聊', name: x.who, msgs: [] };
+    const id = `${s.kind}|${s.name}`;
+    if (!by.has(id)) { const last = [...s.msgs].reverse().find((m) => m.id); by.set(id, { key: `${k}:${i}`, s, name: s.kind === '群' ? s.name : x.who, t: last ? last.t : '', sum: '', acts: [] }); }
+    const p = by.get(id);
+    if (k === 'people') { p.sum = x.text; p.key = `${k}:${i}`; } else p.acts.push({ k, label, text: x.text });
+  }));
+  return [...by.values()].sort((a, b) => (b.acts.length > 0) - (a.acts.length > 0));
+}
+const avatar = (r) => (r.s.kind === '群' ? '<span class="hav grp">群</span>' : r.s.av ? `<img class="hav" src="${META.av_base}${r.s.av}" alt="">` : `<span class="hav" style="background:hsl(${hue(r.name)} 40% 56%)">${esc(Array.from(r.name)[0] || '?')}</span>`);
+const actsHtml = (r) => (r.acts.length ? `<span class="acts">${r.acts.map((x) => `<span class="act ${x.k}"><i></i>${esc(x.text)}</span>`).join('')}</span>` : '');
+const talkNone = () => (CHAT?.rows.error ? `这次没生成：${esc(CHAT.rows.error)}` : '这段时间没有你的往来');
+// 今日总览的报头：晨光光团、期名、四个数（群、消息、话题、报了几条）
+const head = () => {
+  const st = META.stats || [];
+  return `<div class="hero"><span class="orb" aria-hidden="true"></span><p class="k2">群聊简报</p><h1>${esc(META.issue)}</h1><div class="stats">${st.map(([n, l, c]) => `<div class="${c || ''}"><b>${n}</b><span>${l}</span></div>`).join('')}</div></div>`;
+};
+
+// 今日总览：今日两句话 + 头条（通知中心那种行）+ 今日交流
+function home() {
+  const note = rich(META.today || ''), ps = talkPeople();
+  return `<article class="art hm hA">${head()}
+    ${note ? `<p class="lede">${note}</p>` : ''}
+    ${MUST.length ? `<h3 class="sl">头条</h3><div class="ls">${MUST.map((c) => `<button type="button" class="ln mr" data-go="${c.topic_id}"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span class="hb"><span class="l1"><b>${esc(c.title)}</b><time>${esc(c.when)}</time></span><span class="l2">${esc(c.brief)}</span></span></button>`).join('')}</div>` : ''}
+    ${CHAT ? `<h3 class="sl">今日交流</h3>${ps.length ? talkBody(ps) : `<p class="none">${talkNone()}</p>`}` : ''}
+    </article>`;
+}
+
+// ===== 期数导航：左栏顶上，按日期找某一期 =====
+// PER：所有出完的期，新的在前。页面里写死的是出这期时的；从本机网站打开时换成网站上现有的
+const WK = '日一二三四五六';
+let PER = META.periods.map((x) => ({ n: x.n, href: x.href }));
+const dOf = (n) => new Date(Date.UTC(+n.slice(0, 4), +n.slice(4, 6) - 1, +n.slice(6, 8)));
+const rank = (n) => n.slice(0, 8) + ({ 早: 0, 晚: 2 }[n.slice(8)] ?? 1);   // 期号是「年月日」；改成每天一期以前的是「年月日早 / 年月日晚」
+const dayMap = () => { const m = {}; PER.forEach((p) => ((m[p.n.slice(0, 8)] ||= {})[p.n.slice(8)] = p)); return m; };
+function navStep(d) { const i = PER.findIndex((p) => p.n === META.period), t = PER[i - d]; if (i >= 0 && t) location.href = t.href; }   // d=1 新一期，-1 旧一期
+function renderNav() {
+  if (!PER.some((p) => p.n === META.period)) PER.push({ n: META.period, href: location.href.split('#')[0] });
+  PER.sort((a, b) => rank(b.n).localeCompare(rank(a.n)));
+  const days = dayMap(), i = PER.findIndex((p) => p.n === META.period), dt = dOf(META.period);
+  const brand = HTTP ? '<a class="brand" href="/" title="往期列表">报</a>' : META.static ? '<a class="brand" href="../../index.html" title="往期列表">报</a>' : '<span class="brand">报</span>';
+  const ar = `<span class="ars"><button type="button" class="ar" data-step="-1" ${PER[i + 1] ? '' : 'disabled'} title="上一期 [">‹</button><button type="button" class="ar" data-step="1" ${i > 0 ? '' : 'disabled'} title="下一期 ]">›</button></span>`;
+  const ds = Object.keys(days).sort(), today = META.period.slice(0, 8);
+  const cell = (d) => { const x = dOf(d), o = days[d], to = o[''] || o.晚 || o.早; return `<button type="button" class="dc${d === today ? ' on' : ''}" data-per="${to.n}"><span class="w">${WK[x.getUTCDay()]}</span><b>${x.getUTCDate()}</b><span class="dots">${o[''] ? '<i class="m"></i>' : `<i class="${o.早 ? 'm' : ''}"></i><i class="${o.晚 ? 'e' : ''}"></i>`}</span></button>`; };
+  $('pnav').innerHTML = `<div class="pn-top">${brand}<span class="pn-name">群聊简报</span></div><div class="pn-strip"><div class="sh"><b>${dt.getUTCFullYear()}年${dt.getUTCMonth() + 1}月</b>${ar}</div><div class="days" id="days">${ds.map(cell).join('')}</div></div>`;
+  const on = $('days')?.querySelector('.dc.on'), box = $('days'); if (on) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientWidth / 2 + on.offsetWidth / 2;   // 选中的那天放到日期条正中
+}
+const goPer = (n) => { const x = PER.find((p) => p.n === n); if (x && n !== META.period) location.href = x.href; };
+$('pnav').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-per],[data-step]'); if (!t) return;
+  if (t.dataset.step) return navStep(+t.dataset.step);
+  goPer(t.dataset.per);
+});
+renderNav();
+if (HTTP) {
+  fetch('/api/issues', { cache: 'no-store' }).then((r) => r.json()).then((ps) => { PER = ps.filter((p) => p.state === 'done').map((p) => ({ n: p.n, href: `/issues/${encodeURIComponent(p.n)}/` })); renderNav(); }).catch(() => {});
+}
+$('lb').addEventListener('click', (e) => { if (e.target.closest('[data-rest]')) { restOpen = !restOpen; build(); if (!PG[sel]) return select('home'); return renderList(); } if (e.target.closest('[data-gf]')) return setGf(''); const b = e.target.closest('.it'); if (b) select(b.dataset.id); });
+$('cb').addEventListener('click', (e) => { const g = e.target.closest('[data-gf]'); if (g) setGf(g.dataset.gf === gf ? '' : g.dataset.gf); });
+function setGf(g) { gf = g; renderList(); if (sel === 'home') renderDetail(); }
+$('db').addEventListener('click', (e) => {
+  const sm = e.target.closest('.tai > summary'); if (sm) { e.preventDefault(); toggleTalk(sm.parentElement); }
+  const t = e.target.closest('[data-talk]'); if (t) return showTalk(t.dataset.talk);
+  const f = e.target.closest('[data-pick]'); if (f) return moveCur(f.dataset.pick);
+  const fb = e.target.closest('[data-fb]'); if (fb) return setFb(fb.dataset.fb);
+  const b = e.target.closest('[data-go]'); if (b) select(b.dataset.go);
+});
+$('prev').onclick = () => jump(-1); $('next').onclick = () => jump(1);
+$('q').addEventListener('input', (e) => { q = e.target.value; renderList(); });
+$('seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; $('seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); renderList(); });
+// ↓ / J / 空格 / PageDown 往下，↑ / K / Shift+空格 / PageUp 往上；在页面任何地方都管用，输入框里打字时不管
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return;   // Cmd+[ 是浏览器后退，别当成上一期
+  if (e.key === '[' || e.key === ']') return navStep(e.key === ']' ? 1 : -1);
+  if (e.key === '=' || e.key === '-') return setFb(e.key === '=' ? 'up' : 'down');
+  const down = ['ArrowDown', 'j', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey), up = ['ArrowUp', 'k', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+  if (down || up) { e.preventDefault(); step(down ? 1 : -1); }
+});
+document.addEventListener('click', (e) => {
+  const im = e.target.closest('.strip img, .bub img'); if (im) { $('big').querySelector('img').src = im.src; $('big').classList.add('on'); return; }
+  if (e.target.closest('#big')) $('big').classList.remove('on');
+});
+// 拖动手柄调宽：列表 220~420，右栏 300~560，双击复原 300 / 380
+let drag = null;
+document.querySelectorAll('.handle').forEach((h) => {
+  h.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = h.dataset.h; h.classList.add('drag'); });
+  h.addEventListener('dblclick', () => { if (h.dataset.h === 'left') $('p1').style.width = '300px'; else $('p3').style.width = '380px'; });
+});
+addEventListener('pointermove', (e) => {
+  if (!drag) return; const box = $('panes').getBoundingClientRect();
+  if (drag === 'left') $('p1').style.width = `${Math.max(220, Math.min(420, e.clientX - box.left))}px`; else $('p3').style.width = `${Math.max(300, Math.min(560, box.right - e.clientX))}px`;
+});
+addEventListener('pointerup', () => { drag = null; document.querySelectorAll('.handle').forEach((h) => h.classList.remove('drag')); });
+if (innerWidth < 1280) { $('p1').style.width = '240px'; $('p3').style.width = '300px'; }   // 窗口窄（比如嵌在别的页面里）：两边栏收窄，正文留够宽度
+select(Object.hasOwn(byId, location.hash.slice(1)) ? location.hash.slice(1) : sel);   // 网址带 #条目编号（列表页点必看标题、配图）就直接打开那一条
+</script>
+</body>
+</html>

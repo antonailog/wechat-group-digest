@@ -1,0 +1,217 @@
+{
+ "window": "12-13 07:00~12-14 07:00",
+ "excluded": "不读名单里的人；公众号和系统会话",
+ "private": [
+  {
+   "name": "老周",
+   "context_before": [
+    {
+     "time": "12-11 13:31",
+     "me": false,
+     "sender": "老周",
+     "type": "普通文本",
+     "text": "好，周一前把题目和简介发我，我排进议程"
+    }
+   ],
+   "messages": [
+    {
+     "time": "12-13 10:05",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "题目定了：《一份评测清单是怎么从 20 条长到 140 条的》，简介发你邮箱了",
+     "id": "m1"
+    },
+    {
+     "time": "12-13 10:20",
+     "me": false,
+     "sender": "老周",
+     "type": "普通文本",
+     "text": "收到。周三晚 7 点半，线上会议，你排第二个讲",
+     "id": "m2"
+    },
+    {
+     "time": "12-13 10:21",
+     "me": false,
+     "sender": "老周",
+     "type": "普通文本",
+     "text": "讲完留 10 分钟问答",
+     "id": "m3"
+    }
+   ]
+  },
+  {
+   "name": "Hugo",
+   "context_before": [
+    {
+     "time": "12-12 15:50",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "可以，今晚跑完把日志发你"
+    }
+   ],
+   "messages": [
+    {
+     "time": "12-13 09:15",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "昨晚跑完了，58 个用例全过，未跟踪的文件一个没动。日志发你了",
+     "id": "m4"
+    },
+    {
+     "time": "12-13 09:30",
+     "me": false,
+     "sender": "Hugo",
+     "type": "普通文本",
+     "text": "太好了，这下放心了。周二直播我会提一句是你帮忙验证的",
+     "id": "m5"
+    }
+   ]
+  },
+  {
+   "name": "Zoe",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-13 14:10",
+     "me": false,
+     "sender": "Zoe",
+     "type": "普通文本",
+     "text": "明晚夜话我想引用你说的「先写什么算好」那套做法，可以吗？会注明出处",
+     "id": "m6"
+    },
+    {
+     "time": "12-13 14:12",
+     "me": false,
+     "sender": "Zoe",
+     "type": "普通文本",
+     "text": "另外能不能给我一页示意图，我放进幻灯片",
+     "id": "m7"
+    }
+   ]
+  },
+  {
+   "name": "小陈（代账）",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-13 16:30",
+     "me": false,
+     "sender": "小陈（代账）",
+     "type": "普通文本",
+     "text": "这个季度的票据和流水麻烦 12 月 25 日前发我，年底要汇总",
+     "id": "m8"
+    },
+    {
+     "time": "12-13 16:50",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "好，周三前整理好发你",
+     "id": "m9"
+    },
+    {
+     "time": "12-13 16:51",
+     "me": false,
+     "sender": "小陈（代账）",
+     "type": "普通文本",
+     "text": "好的",
+     "id": "m10"
+    }
+   ]
+  },
+  {
+   "name": "Lily",
+   "context_before": [
+    {
+     "time": "12-11 21:32",
+     "me": false,
+     "sender": "Lily",
+     "type": "普通文本",
+     "text": "那先暂定 24 号晚上，我再跟你确认"
+    }
+   ],
+   "messages": [
+    {
+     "time": "12-13 19:20",
+     "me": false,
+     "sender": "Lily",
+     "type": "普通文本",
+     "text": "确认了：24 号周四晚 8 点半，40 分钟分享加 20 分钟讨论",
+     "id": "m11"
+    },
+    {
+     "time": "12-13 19:45",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "没问题",
+     "id": "m12"
+    },
+    {
+     "time": "12-13 19:46",
+     "me": false,
+     "sender": "Lily",
+     "type": "普通文本",
+     "text": "那我周一发预告",
+     "id": "m13"
+    }
+   ]
+  },
+  {
+   "name": "妈",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-13 15:10",
+     "me": false,
+     "sender": "妈",
+     "type": "普通文本",
+     "text": "到家了吗",
+     "id": "m14"
+    },
+    {
+     "time": "12-13 15:40",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "到了，汤很好喝",
+     "id": "m15"
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "Agent 工程师小组",
+   "messages": [
+    {
+     "time": "12-13 12:20",
+     "me": false,
+     "sender": "三石",
+     "type": "普通文本",
+     "text": "@阿树 你那份评测清单能开源吗？群里好几个人想要",
+     "id": "m16",
+     "context_before": [
+      {
+       "time": "12-13 12:12",
+       "me": false,
+       "sender": "Leo",
+       "type": "普通文本",
+       "text": "就四段：一句话背景、要做什么、不许做什么、怎么算做完"
+      },
+      {
+       "time": "12-13 12:15",
+       "me": false,
+       "sender": "三石",
+       "type": "普通文本",
+       "text": "抄了"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

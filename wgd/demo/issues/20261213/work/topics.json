@@ -1,0 +1,651 @@
+{
+ "topics": [
+  {
+   "topic_id": "t01",
+   "headline": "Nimbus 发公告：编程额度 12-15 起按周发算力点",
+   "topic_summary": "Nimbus 发公告：编程额度 12-15 起按周发算力点。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G04-2001",
+    "G04-2002",
+    "G04-2003",
+    "G04-2004",
+    "G04-2005",
+    "G04-2006",
+    "G04-2007",
+    "G04-2008",
+    "G04-2009"
+   ],
+   "selected_images": [
+    {
+     "file": "nimbus-notice.jpg",
+     "msg_id": "G04-2002"
+    }
+   ]
+  },
+  {
+   "topic_id": "t02",
+   "headline": "重度和轻度用户各自算账",
+   "topic_summary": "重度和轻度用户各自算账。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G02-2008",
+    "G02-2009",
+    "G02-2010",
+    "G02-2011",
+    "G02-2012",
+    "G02-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t03",
+   "headline": "长时间跑的 Agent 任务怎么省点",
+   "topic_summary": "长时间跑的 Agent 任务怎么省点。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G06-2013",
+    "G06-2014",
+    "G06-2015",
+    "G06-2016",
+    "G06-2017",
+    "G06-2018"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t04",
+   "headline": "Kite 0.9.0 的自动清理会删掉未跟踪的文件",
+   "topic_summary": "Kite 0.9.0 的自动清理会删掉未跟踪的文件。",
+   "section": "风险与变动",
+   "msg_type": "安全预警",
+   "msg_ids": [
+    "G09-2001",
+    "G09-2002",
+    "G09-2003",
+    "G09-2004",
+    "G09-2005",
+    "G09-2006",
+    "G09-2007",
+    "G09-2008",
+    "G09-2014",
+    "G09-2015"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t05",
+   "headline": "另一个群也有人中招：测试数据库被删",
+   "topic_summary": "另一个群也有人中招：测试数据库被删。",
+   "section": "风险与变动",
+   "msg_type": "安全预警",
+   "msg_ids": [
+    "G02-2003",
+    "G02-2004",
+    "G02-2005",
+    "G02-2006",
+    "G02-2007"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t06",
+   "headline": "Lumen 冬季发布会直播",
+   "topic_summary": "12-16 周三 02:00，Lumen 冬季发布会（线上直播），官网预约，有中文同传。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G02-2014",
+    "G02-2015",
+    "G02-2016"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t07",
+   "headline": "读书会共读《慢产品》",
+   "topic_summary": "12-17 周四 20:30，读书会共读《慢产品》第 4~6 章（线上），群里接龙，会议号当天发。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G10-2001",
+    "G10-2002",
+    "G10-2003",
+    "G10-2004"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t08",
+   "headline": "Kite 维护者直播复盘误删事故",
+   "topic_summary": "12-15 周二 21:00，Kite 维护者直播复盘误删事故（线上），直播间链接在用户群公告。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G09-2016",
+    "G09-2017",
+    "G09-2018",
+    "G09-2019"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t09",
+   "headline": "岸边孵化器冬季营开放申请",
+   "topic_summary": "12-18 周五截止，岸边孵化器冬季营申请（北京，6 周），官网填申请表，不占股。",
+   "section": "活动与机会",
+   "msg_type": "商业线索",
+   "msg_ids": [
+    "G07-2005",
+    "G07-2006",
+    "G07-2007",
+    "G07-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t10",
+   "headline": "两位被停用的群友申诉成功，合用账号被拒",
+   "topic_summary": "两位被停用的群友申诉成功，合用账号被拒。",
+   "section": "风险与变动",
+   "msg_type": "风控封号",
+   "msg_ids": [
+    "G04-2012",
+    "G04-2013",
+    "G04-2014",
+    "G04-2015",
+    "G04-2016",
+    "G04-2017",
+    "G04-2018"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t11",
+   "headline": "没被封的飞鱼卡用户要不要主动换卡",
+   "topic_summary": "没被封的飞鱼卡用户要不要主动换卡。",
+   "section": "风险与变动",
+   "msg_type": "风控封号",
+   "msg_ids": [
+    "G01-2008",
+    "G01-2009",
+    "G01-2010",
+    "G01-2011",
+    "G01-2012",
+    "G01-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t12",
+   "headline": "用量页的预估点数：一下午重构 310 点",
+   "topic_summary": "用量页的预估点数：一下午重构 310 点。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G02-2023",
+    "G02-2024",
+    "G02-2025",
+    "G02-2026",
+    "G02-2027",
+    "G02-2028",
+    "G02-2029",
+    "G02-2030"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t13",
+   "headline": "子任务改跑轻量模型，点数降到四成",
+   "topic_summary": "子任务改跑轻量模型，点数降到四成。",
+   "section": "实战与复盘",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G06-2019",
+    "G06-2020",
+    "G06-2021",
+    "G06-2022",
+    "G06-2023",
+    "G06-2024"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t14",
+   "headline": "一位群友的 AI 头像应用被下架，同批十几个",
+   "topic_summary": "一位群友的 AI 头像应用被下架，同批十几个。",
+   "section": "风险与变动",
+   "msg_type": "社区切身通知",
+   "msg_ids": [
+    "G03-2001",
+    "G03-2002",
+    "G03-2003",
+    "G03-2004",
+    "G03-2005",
+    "G03-2006",
+    "G03-2007",
+    "G03-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t15",
+   "headline": "平台查的是重复上架还是「套壳」",
+   "topic_summary": "平台查的是重复上架还是「套壳」。",
+   "section": "资料与讨论",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G10-2005",
+    "G10-2006",
+    "G10-2007",
+    "G10-2008",
+    "G10-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t16",
+   "headline": "付费墙位置的 A/B 测试",
+   "topic_summary": "付费墙位置的 A/B 测试。",
+   "section": "实战与复盘",
+   "msg_type": "案例/踩坑复盘",
+   "msg_ids": [
+    "G03-2015",
+    "G03-2016",
+    "G03-2017",
+    "G03-2018",
+    "G03-2019",
+    "G03-2020",
+    "G03-2021",
+    "G03-2022",
+    "G03-2023"
+   ],
+   "selected_images": [
+    {
+     "file": "paywall-ab.jpg",
+     "msg_id": "G03-2016"
+    }
+   ]
+  },
+  {
+   "topic_id": "t17",
+   "headline": "付费墙后置不一定适合所有产品",
+   "topic_summary": "付费墙后置不一定适合所有产品。",
+   "section": "资料与讨论",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G01-2014",
+    "G01-2015",
+    "G01-2016",
+    "G01-2017"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t18",
+   "headline": "Flock 用了两周的感受",
+   "topic_summary": "Flock 把大任务拆给多个 Agent、各占一个工作目录并行跑；这位群友每周多合 9 个 PR，审查多花 3 小时。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G06-2002",
+    "G06-2003",
+    "G06-2004",
+    "G06-2005",
+    "G06-2006",
+    "G06-2007",
+    "G06-2008",
+    "G06-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t19",
+   "headline": "青杉 2.0 跑代码任务：20 个过 13 个",
+   "topic_summary": "青杉 2.0 跑代码任务：20 个过 13 个。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G02-2017",
+    "G02-2018",
+    "G02-2019",
+    "G02-2020",
+    "G02-2021",
+    "G02-2022"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t20",
+   "headline": "青杉 2.0 写中文长文",
+   "topic_summary": "青杉 2.0 写中文长文。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G05-2004",
+    "G05-2005",
+    "G05-2006",
+    "G05-2007"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t21",
+   "headline": "年底开票和结汇的两个截止",
+   "topic_summary": "年底开票和结汇的两个截止。",
+   "section": "宏观与市场",
+   "msg_type": "政策/财税/合规",
+   "msg_ids": [
+    "G08-2002",
+    "G08-2003",
+    "G08-2004",
+    "G08-2005",
+    "G08-2006"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t22",
+   "headline": "个体户的优惠明年还有没有",
+   "topic_summary": "个体户的优惠明年还有没有。",
+   "section": "宏观与市场",
+   "msg_type": "政策/财税/合规",
+   "msg_ids": [
+    "G07-2009",
+    "G07-2010",
+    "G07-2011"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t23",
+   "headline": "AI 客服上线三个月复盘",
+   "topic_summary": "作者自述机器人独立解决率 62%，人工客服从 4 人减到 2 人；最贵的教训是机器人答错了退款问题。",
+   "section": "实战与复盘",
+   "msg_type": "案例/踩坑复盘",
+   "msg_ids": [
+    "G10-2010",
+    "G10-2011",
+    "G10-2012",
+    "G10-2013",
+    "G10-2014",
+    "G10-2015",
+    "G10-2016",
+    "G10-2017"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t24",
+   "headline": "被 Kite 删掉的文件怎么找回",
+   "topic_summary": "维护者提醒：先别在原目录写新文件；编辑器的本地历史能找回最近改过的，有系统备份的直接回滚。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G09-2009",
+    "G09-2010",
+    "G09-2011"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t25",
+   "headline": "算力点用量在哪看",
+   "topic_summary": "在 Nimbus 账号设置的「用量」页，已经能看到本周的预估点数和各模型的占比。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G04-2010",
+    "G04-2011"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t26",
+   "headline": "Flock 可以给单个任务设预算",
+   "topic_summary": "在看板里给任务填 token 预算，用到上限自动暂停，跑偏的任务不会一夜烧光额度。",
+   "section": "产品与工具",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G06-2010",
+    "G06-2011",
+    "G06-2012"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t27",
+   "headline": "应用被判「模板化」怎么申诉",
+   "topic_summary": "申诉过的群友说没有模板：录一段功能对比的屏，说明哪些功能同类应用没有，比文字管用。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G03-2009",
+    "G03-2010"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t28",
+   "headline": "Kite 接青杉 2.0 的配置",
+   "topic_summary": "在 kite.toml 的模型配置里把 tool_format 设为 loose，否则工具调用会报格式错误。",
+   "section": "产品与工具",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G09-2012",
+    "G09-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t29",
+   "headline": "本地语音转写工具 Murmur",
+   "topic_summary": "离线把录音转成文字，中英混说也能识别；群友说 1 小时录音约 4 分钟转完，买断 68 元。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G05-2001",
+    "G05-2002",
+    "G05-2003"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t30",
+   "headline": "邮件发送服务 Lettera 的免费档",
+   "topic_summary": "每月免费发 3000 封，带打开率统计；群友的产品更新和账单邮件都走它。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G01-2005",
+    "G01-2006",
+    "G01-2007"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t31",
+   "headline": "Nimbus 年付发票能不能开公司抬头",
+   "topic_summary": "群友解答：在账单页改账单信息后重新下载发票即可，已经开出来的也能改。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G04-2019",
+    "G04-2020"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t32",
+   "headline": "批量生成落地页标题的表格",
+   "topic_summary": "一位做搜索优化的群友分享：一列填长尾词，公式拼出标题和描述，再让模型逐行改写。",
+   "section": "资料与讨论",
+   "msg_type": "Prompt/Skill/模板",
+   "msg_ids": [
+    "G03-2011",
+    "G03-2012",
+    "G03-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t33",
+   "headline": "Flock 完成种子轮融资",
+   "topic_summary": "转进群的报道称，这家做多 Agent 并行工具的公司将推出团队协作版；未披露估值。",
+   "section": "行业要闻",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G06-2001"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t34",
+   "headline": "独立开发者模型支出调研",
+   "topic_summary": "调研机构 Meridian 数据称，61% 的受访独立开发者每月模型支出超过 100 美元，样本 1200 人。",
+   "section": "行业要闻",
+   "msg_type": "榜单/数据",
+   "msg_ids": [
+    "G01-2001",
+    "G01-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t35",
+   "headline": "Corvus 新一代推理芯片推迟出货",
+   "topic_summary": "转发的报道称新一代推理芯片的出货推迟到明年二季度，原因是封装产能不足。",
+   "section": "宏观与市场",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G08-2001"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t36",
+   "headline": "青杉送新用户 1000 万 token",
+   "topic_summary": "青杉送新用户 1000 万 token。",
+   "section": "活动与机会",
+   "msg_type": "优惠/福利",
+   "msg_ids": [
+    "G05-2008",
+    "G05-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t37",
+   "headline": "青杉赠送的 token 有效期 30 天",
+   "topic_summary": "青杉赠送的 token 有效期 30 天。",
+   "section": "活动与机会",
+   "msg_type": "优惠/福利",
+   "msg_ids": [
+    "G02-2031"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t38",
+   "headline": "Sonant 开源实时语音模型",
+   "topic_summary": "转发的报道称延迟在 300 毫秒以内，许可允许商用；未提支持哪些语言。",
+   "section": "产品与工具",
+   "msg_type": "模型发布",
+   "msg_ids": [
+    "G06-2025"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t39",
+   "headline": "Stratus 云华东区故障复盘",
+   "topic_summary": "官方复盘称原因是一次网络配置变更；转进群的消息没有提到补偿方案。",
+   "section": "行业要闻",
+   "msg_type": "服务异动/故障",
+   "msg_ids": [
+    "G02-2001",
+    "G02-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t40",
+   "headline": "短视频平台闪映开放小程序内购",
+   "topic_summary": "转发的报道称 12 月 20 日起开放，抽成 15%，首年流水 100 万元以内减半。",
+   "section": "行业要闻",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G03-2014"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t41",
+   "headline": "周末爬山闲聊",
+   "topic_summary": "两位群友聊周末去哪爬山、山上风大不大。",
+   "section": "资料与讨论",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G07-2001",
+    "G07-2002",
+    "G07-2003",
+    "G07-2004"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t42",
+   "headline": "有人发 Max 账号拼车广告",
+   "topic_summary": "一条合用 Max 账号的招募广告，没有可核实的内容。",
+   "section": "活动与机会",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G04-2021",
+    "G04-2022",
+    "G04-2023"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t43",
+   "headline": "「听说 Lumen 下周要出大招」",
+   "topic_summary": "有人说 Lumen 下周有大动作，被追问后说不出具体内容。",
+   "section": "行业要闻",
+   "msg_type": "模型爆料/传闻",
+   "msg_ids": [
+    "G02-2032",
+    "G02-2033",
+    "G02-2034",
+    "G02-2035"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t44",
+   "headline": "望京求租一居室",
+   "topic_summary": "有人在望京群里找一居室，和工作无关。",
+   "section": "资料与讨论",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G07-2012",
+    "G07-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t45",
+   "headline": "周六聚当天补位的通知",
+   "topic_summary": "周六下午的线下聚会临时还有两个空位；活动已经结束。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G01-2003",
+    "G01-2004"
+   ],
+   "selected_images": []
+  }
+ ]
+}

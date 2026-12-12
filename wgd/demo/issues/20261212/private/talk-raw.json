@@ -1,0 +1,187 @@
+{
+ "window": "12-11 07:00~12-12 07:00",
+ "excluded": "不读名单里的人；公众号和系统会话",
+ "private": [
+  {
+   "name": "老周",
+   "context_before": [
+    {
+     "time": "12-10 21:40",
+     "me": false,
+     "sender": "老周",
+     "type": "普通文本",
+     "text": "下周三晚上有个小范围分享，想请你讲一段"
+    }
+   ],
+   "messages": [
+    {
+     "time": "12-11 13:02",
+     "me": false,
+     "sender": "老周",
+     "type": "普通文本",
+     "text": "下周三的分享你能讲 20 分钟吗？主题你定",
+     "id": "m1"
+    },
+    {
+     "time": "12-11 13:30",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "可以，我讲评测清单是怎么一条条攒出来的",
+     "id": "m2"
+    },
+    {
+     "time": "12-11 13:31",
+     "me": false,
+     "sender": "老周",
+     "type": "普通文本",
+     "text": "好，周一前把题目和简介发我，我排进议程",
+     "id": "m3"
+    }
+   ]
+  },
+  {
+   "name": "Kevin",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-11 16:45",
+     "me": false,
+     "sender": "Kevin",
+     "type": "普通文本",
+     "text": "落地页我改了一版，你有空帮我看看首屏吗？总觉得哪里不对",
+     "id": "m4"
+    },
+    {
+     "time": "12-11 16:58",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "行，周末看完给你写意见",
+     "id": "m5"
+    },
+    {
+     "time": "12-11 16:59",
+     "me": false,
+     "sender": "Kevin",
+     "type": "普通文本",
+     "text": "太感谢了，不急",
+     "id": "m6"
+    }
+   ]
+  },
+  {
+   "name": "Mona",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-11 19:40",
+     "me": false,
+     "sender": "Mona",
+     "type": "普通文本",
+     "text": "你上次说的那份评测清单模板能发我一份吗？想给团队照着做",
+     "id": "m7"
+    },
+    {
+     "time": "12-11 19:42",
+     "me": false,
+     "sender": "Mona",
+     "type": "普通文本",
+     "text": "这两天就行",
+     "id": "m8"
+    }
+   ]
+  },
+  {
+   "name": "妈",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-11 20:15",
+     "me": false,
+     "sender": "妈",
+     "type": "普通文本",
+     "text": "周末回来吃饭吗",
+     "id": "m9"
+    },
+    {
+     "time": "12-11 20:20",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "回，周日中午到",
+     "id": "m10"
+    },
+    {
+     "time": "12-11 20:21",
+     "me": false,
+     "sender": "妈",
+     "type": "普通文本",
+     "text": "好，给你炖汤",
+     "id": "m11"
+    }
+   ]
+  },
+  {
+   "name": "Lily",
+   "context_before": [],
+   "messages": [
+    {
+     "time": "12-11 21:05",
+     "me": false,
+     "sender": "Lily",
+     "type": "普通文本",
+     "text": "读书会想请你来分享一次，讲讲你是怎么读那么多群的",
+     "id": "m12"
+    },
+    {
+     "time": "12-11 21:30",
+     "me": true,
+     "sender": "阿树",
+     "type": "普通文本",
+     "text": "可以啊，时间你定",
+     "id": "m13"
+    },
+    {
+     "time": "12-11 21:32",
+     "me": false,
+     "sender": "Lily",
+     "type": "普通文本",
+     "text": "那先暂定 24 号晚上，我再跟你确认",
+     "id": "m14"
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "name": "独立开发者茶水间",
+   "messages": [
+    {
+     "time": "12-11 09:36",
+     "me": false,
+     "sender": "阿北",
+     "type": "普通文本",
+     "text": "@阿树 明天周六聚来吗，给你留个位置",
+     "id": "m15",
+     "context_before": [
+      {
+       "time": "12-11 09:31",
+       "me": false,
+       "sender": "阿北",
+       "type": "普通文本",
+       "text": "明天下午 2 点望京周六聚，山丘咖啡二楼"
+      },
+      {
+       "time": "12-11 09:33",
+       "me": false,
+       "sender": "蓝山",
+       "type": "普通文本",
+       "text": "接龙 +1"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

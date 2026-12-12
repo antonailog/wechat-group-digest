@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>群聊简报</title>
+<style>
+  /* 往期时间线：左边日期沿一条竖线往下（日期吸顶，跟着这一天的卡片走），右边一天一张卡；改成每天一期以前的那几天是两张（早报、晚报）。
+     由 wgd serve 提供，数据从 /api/issues 取；出报时刻由服务写进 CFG。
+     样子是「晨昏」：早报晨光卡、晚报夜空卡；一天两卡并排，左早右晚（12-09 用户在选择页定的，另两种冷灰、报头和上下叠没选）。 */
+  :root { --bg:#f5f2ef; --card:#fcfcfd; --ink:#1f1d26; --body:#4a4754; --mute:#8d8996; --line:#e7e1dc; --acc:#6d5bd0; --must:#e0453c;
+          --sans:-apple-system,"PingFang SC","Helvetica Neue",sans-serif; --serif:"Songti SC","Noto Serif SC",Georgia,serif;
+          --c1:#e0453c; --c2:#f08c2e; --c3:#d9a521; --c4:#3fa37c; --c5:#3d8fd1; --c6:#6d5bd0; --c7:#a49fb0; }   /* 栏目色 c1–c7 和三栏页同一套 */
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:14px/1.6 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration:none; }
+  .deco { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .wrap { position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:48px 32px 120px; }
+
+  /* 报头 */
+  .mast { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:40px; }
+  .mast .id { display:flex; align-items:center; gap:14px; }
+  .brand { width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; font:700 18px/1 var(--serif); color:#fff; background:var(--ink); }
+  .mast h1 { margin:0; font-size:26px; line-height:1.2; letter-spacing:.02em; }
+  .mast .sub { margin-top:4px; color:var(--mute); font-size:13px; }
+  .tools { display:flex; align-items:center; gap:12px; }
+  .seg { display:flex; padding:3px; border-radius:10px; background:rgba(0,0,0,.05); }
+  .seg button { border:0; background:none; font:inherit; font-size:13px; padding:5px 14px; border-radius:8px; color:var(--mute); cursor:pointer; }
+  .seg button.on { background:#fff; color:var(--ink); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .keys { font-size:12px; color:var(--mute); }
+  .keys kbd { font:600 11px/1 var(--sans); padding:3px 6px; border-radius:5px; border:1px solid var(--line); background:rgba(255,255,255,.6); }
+
+  /* 时间线 */
+  .tl { position:relative; }
+  .tl::before { content:""; position:absolute; left:143px; top:6px; bottom:0; width:2px; border-radius:2px; background:var(--line); }
+  .now { display:grid; grid-template-columns:120px 1fr; gap:0 48px; margin-bottom:28px; align-items:center; }
+  .now .t { text-align:right; padding-right:10px; font-variant-numeric:tabular-nums; }
+  .now .t b { display:block; font-size:22px; line-height:1.1; }
+  .now .t span { font-size:12px; color:var(--mute); }
+  .now .t { position:relative; }
+  .now .t::after { content:""; position:absolute; right:-31px; top:50%; width:14px; height:14px; margin-top:-7px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 5px color-mix(in srgb, var(--acc) 20%, transparent); animation:pulse 2.4s ease-in-out infinite; }
+  .now .msg { color:var(--body); font-size:14px; }
+  .now .msg b { color:var(--ink); }
+  @keyframes pulse { 50% { box-shadow:0 0 0 10px color-mix(in srgb, var(--acc) 6%, transparent); } }
+  .day { display:grid; grid-template-columns:120px 1fr; gap:0 48px; padding-bottom:44px; }
+  .when { position:sticky; top:24px; align-self:start; text-align:right; padding-right:10px; }
+  .when::after { content:""; position:absolute; right:-31px; top:12px; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--mute); }
+  .day.today .when::after { border-color:var(--acc); background:var(--acc); }
+  .when .dd { display:block; font-size:44px; font-weight:700; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .when .mm { display:block; margin-top:6px; font-size:13px; color:var(--body); }
+  .when .tag { display:inline-block; margin-top:6px; padding:1px 8px; border-radius:20px; font-size:12px; font-weight:600; color:#fff; background:var(--acc); }
+
+  .cards { display:grid; gap:20px; align-items:stretch; }
+  .cards { grid-template-columns:1fr 1fr; }
+  .k-早 { grid-column:1; } .k-晚 { grid-column:2; } .k-日 { grid-column:1 / -1; }   /* 每日一期的卡占满两栏；以前只有晚报的那天，晚报也待在右栏 */
+
+  /* 卡片 */
+  .card { position:relative; display:flex; flex-direction:column; gap:14px; padding:22px 24px 20px; border-radius:18px; overflow:hidden; background:var(--card); border:1px solid var(--line); cursor:pointer; outline:none;
+          transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+  .card > * { position:relative; }
+  .card:hover, .card:focus-visible { transform:translateY(-3px); box-shadow:0 18px 40px -18px rgba(20,25,40,.28); }
+  .card:focus-visible { box-shadow:0 0 0 2px var(--acc), 0 18px 40px -18px rgba(20,25,40,.28); }
+  .first .card { animation:rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 60ms); }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } }
+  .ch { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .ch .ic { width:26px; height:26px; display:flex; align-items:center; justify-content:center; border-radius:8px; }
+  .ch .ic svg { width:16px; height:16px; }
+  .ch .kn { font-weight:700; font-size:14px; }
+  .ch .win { color:var(--mute); font-variant-numeric:tabular-nums; }
+  .ch .rd { margin-left:auto; font-size:12px; font-weight:600; padding:2px 9px; border-radius:20px; color:var(--acc); background:color-mix(in srgb, var(--acc) 10%, transparent); }
+  .ch .rd.done { color:var(--mute); background:transparent; font-weight:500; }
+  .big { display:flex; align-items:baseline; gap:6px; }
+  .big b { font-size:46px; line-height:.95; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .big span { font-size:14px; color:var(--mute); }
+  .big em { margin-left:10px; font-style:normal; font-size:13px; font-weight:700; color:var(--must); }
+  .note { margin:0; color:var(--body); font-size:14px; line-height:1.75; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .must { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+  .must a { display:flex; gap:10px; align-items:baseline; padding:5px 8px; margin:0 -8px; border-radius:8px; font-size:14px; font-weight:600; line-height:1.5; }
+  .must a::before { content:""; flex:none; width:6px; height:6px; border-radius:50%; background:var(--must); transform:translateY(-2px); }
+  .must a:hover { background:rgba(0,0,0,.05); }
+  .must a span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .must .more { font-size:12px; color:var(--mute); padding-left:16px; }
+  .secs .bar { display:flex; gap:2px; height:6px; border-radius:6px; overflow:hidden; }
+  .secs .bar i { display:block; }
+  .secs .lg { display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:8px; font-size:12px; color:var(--mute); }
+  .secs .lg span::before { content:""; display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:5px; background:var(--c); }
+  .pics { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .pics a { position:relative; aspect-ratio:4 / 3; border-radius:10px; overflow:hidden; background:rgba(0,0,0,.06); }
+  .pics img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; transition:transform .5s cubic-bezier(.2,.8,.2,1), filter .4s; }
+  .pics a:hover img { transform:scale(1.06); }
+  .pics .plus { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(15,18,30,.55); color:#fff; font-weight:700; }
+  .pics a:nth-child(n+4) { display:none; }
+  .cf { margin-top:auto; display:flex; align-items:center; gap:12px; font-size:12px; color:var(--mute); padding-top:4px; }
+  .cf .pg { flex:1; height:3px; border-radius:3px; background:rgba(0,0,0,.07); overflow:hidden; }
+  .cf .pg i { display:block; height:100%; background:var(--acc); border-radius:3px; }
+  .slot { cursor:default; align-items:center; justify-content:center; text-align:center; min-height:180px; background:transparent; border:1.5px dashed var(--line); color:var(--mute); }
+  .slot:hover { transform:none; box-shadow:none; }
+  .slot b { font-size:20px; color:var(--body); }
+  .slot .spin { width:22px; height:22px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--acc); animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .empty { padding:80px 0; text-align:center; color:var(--mute); }
+
+  /* —— 晨昏：底色带晨光和暮色两团光、细颗粒；早报是晨光卡，晚报是夜空卡 —— */
+  .deco { background:
+      radial-gradient(60vw 50vh at 8% -10%, rgba(255,186,140,.45), transparent 70%),
+      radial-gradient(55vw 60vh at 100% 110%, rgba(130,120,240,.28), transparent 70%),
+      radial-gradient(40vw 40vh at 85% 20%, rgba(255,220,200,.35), transparent 70%); }
+  .deco::after { content:""; position:absolute; inset:0; opacity:.35; mix-blend-mode:multiply;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .brand { background:linear-gradient(150deg,#f3a26b,#6d5bd0 70%,#24204a); font-family:var(--serif); }
+  .mast h1 { font-family:var(--serif); font-size:30px; }
+  .tl::before { background:linear-gradient(#f3a26b, #b07fd6 40%, #3b3577); opacity:.6; }
+  .when .dd { font-family:var(--serif); font-size:52px; font-weight:900; }
+  .when::after { background:#f5f2ef; }
+  .card { border-radius:22px; border-color:transparent; box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 10px 30px -22px rgba(60,40,30,.35); }
+  .card.k-早, .card.k-日 { background:
+      radial-gradient(70% 55% at 100% 0%, rgba(255,184,120,.55), transparent 70%),
+      linear-gradient(172deg, #fffaf4 0%, #fff3ea 45%, #f5f4fb 100%); }
+  .card.k-早 .ic, .card.k-日 .ic { background:linear-gradient(150deg,#ffcf8a,#f2894a); color:#fff; }
+  .card.k-晚 { --ink:#f1efff; --body:#cfcbe8; --mute:#9893bf; --acc:#b3a6ff; --must:#ff8a80; color:var(--ink);
+      background:
+      radial-gradient(60% 50% at 88% 0%, rgba(150,130,255,.38), transparent 70%),
+      radial-gradient(50% 40% at 0% 100%, rgba(240,120,150,.18), transparent 70%),
+      linear-gradient(172deg, #14182f 0%, #1c2147 55%, #2a2352 100%); }
+  .card.k-晚::before { content:""; position:absolute; inset:0; opacity:.55; pointer-events:none;
+      background-image:radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 38% 8%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 34%, #fff, transparent), radial-gradient(1px 1px at 58% 26%, rgba(255,255,255,.8), transparent), radial-gradient(1px 1px at 24% 40%, rgba(255,255,255,.6), transparent); }
+  .card.k-晚 .ic { background:rgba(255,255,255,.1); color:#ffe9a8; }
+  .card.k-晚 .must a:hover { background:rgba(255,255,255,.08); }
+  .card.k-晚 .cf .pg, .card.k-晚 .pics a { background:rgba(255,255,255,.1); }
+  .card .big b { font-family:var(--serif); font-weight:900; }
+  .card:hover { box-shadow:0 26px 50px -24px rgba(80,50,120,.45); }
+  .slot { background:rgba(255,255,255,.35); border-color:#dcd3cc; }
+
+  /* 窄屏：日期变成每天顶上的吸顶条，竖线收起，卡片上下叠 */
+  @media (max-width:760px) {
+    .wrap { padding:28px 16px 80px; }
+    .tl::before, .when::after, .now .t::after { display:none; }
+    .day, .now { grid-template-columns:1fr; gap:0; }
+    .now { margin-bottom:12px; } .now .t { text-align:left; display:flex; align-items:baseline; gap:8px; }
+    .when { top:0; z-index:3; display:flex; align-items:baseline; gap:8px; text-align:left; padding:10px 0; margin-bottom:10px; background:var(--bg); }
+    .when .dd { font-size:28px !important; } .when .mm, .when .tag { margin-top:0; }
+    .cards { grid-template-columns:1fr; } .k-早, .k-晚 { grid-column:auto; }
+    .keys { display:none; }
+  }
+  /* 点进三栏页、从三栏页回来：浏览器的跨页过渡，两页直接溶过去，不闪 */
+  @view-transition { navigation:auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
+  @media (prefers-reduced-motion:reduce) { .first .card, .now .t::after, .slot .spin { animation:none; } .card, .pics img { transition:none; } html { scroll-behavior:auto; } }
+  /* 静态示例：右上角一个「!」（悬停说明数据是虚构的）和仓库链接 */
+  .demo { display:inline-flex; align-items:center; gap:8px; margin-right:6px; }
+  .demo[hidden] { display:none; }
+  .demo .tip { position:relative; width:22px; height:22px; border-radius:50%; background:var(--field, #fff); border:1px solid var(--line); color:var(--mute); font:700 12px/20px var(--sans); text-align:center; cursor:help; }
+  .demo .tip:hover::after, .demo .tip:focus::after { content:attr(data-tip); position:absolute; right:0; top:28px; z-index:5; white-space:nowrap; padding:6px 10px; border-radius:8px; background:#1d2129; color:#fff; font:400 12.5px/1.5 var(--sans); }
+  .demo a { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; color:var(--mute); }
+  .demo a:hover { background:var(--hover, rgba(0,0,0,.05)); color:var(--ink); }
+  .demo svg { width:18px; height:18px; }
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="id"><div class="brand">报</div><div><h1>群聊简报</h1><div class="sub" id="sub"></div></div></div>
+    <div class="tools"><span class="demo" id="demo" hidden><span class="tip" tabindex="0" aria-label="这是示例：群、人、产品、事件都是虚构的" data-tip="这是示例：群、人、产品、事件都是虚构的">!</span><a href="https://github.com/antonailog/wechat-group-digest" target="_blank" rel="noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.5-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a></span><span class="keys"><kbd>J</kbd> <kbd>K</kbd> 挑一期 · <kbd>↵</kbd> 打开</span>
+      <div class="seg" id="seg"><button type="button" class="on" data-f="all">全部</button><button type="button" data-f="unread">未读</button></div></div>
+  </header>
+  <main class="tl" id="tl"></main>
+</div>
+<script>
+/*CFG*/
+const C = typeof CFG === 'object' ? CFG : { run_at: '07:00', start: '', tz: 8 };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const WEEK = '日一二三四五六';
+const SECS = ['风险与变动', '活动与机会', '宏观与市场', '行业要闻', '产品与工具', '实战与复盘', '资料与讨论'];   // 以前早报、晚报的 7 个栏目
+const BLOCK = { 头条: 'var(--must)', 日程: 'var(--c2)', 主题: 'var(--c5)', 速记: 'var(--c6)', 外部消息: 'var(--c4)' };   // 每日一期的五块，颜色和三栏页一致
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>';
+const bj = () => new Date(Date.now() + C.tz * 3600e3);   // 用 UTC 的读法取出报时区的「现在」
+const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
+const hm = (s) => (s || '').slice(11, 16);
+const STATIC = Array.isArray(window.STATIC_ISSUES);
+const QUIET = STATIC || !!C.demo;   // 示例（静态导出的，或 wgd demo）：不显示「今天这期出了没有」
+if (QUIET) document.getElementById('demo').hidden = false;   // 静态导出的示例：各期的数据直接写在页面里，链接按相对路径走
+const base = (n) => (STATIC ? `issues/${encodeURIComponent(n)}/` : `/issues/${encodeURIComponent(n)}/`);
+const href = (n, id) => `${base(n)}${STATIC ? 'reader.html' : ''}${id ? '#' + id : ''}`;
+let PS = [], filter = 'all', sig = '', first = true;
+
+function readOf(p) {   // 三栏页把读过的条目编号存在这个键里（同一个网址下共用）
+  try { const r = new Set(JSON.parse(localStorage.getItem(`群聊简报已读:${p.n}`) || '[]')); return p.ids.filter((i) => r.has(i)).length; } catch (e) { return 0; }
+}
+function until() {   // 今天这一期还没出：离出报还有多久；已过点返回 0
+  const [h, m] = C.run_at.split(':').map(Number), now = bj();
+  const due = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h, m);
+  return Math.max(0, due - now.getTime());
+}
+const dur = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分钟`; };
+
+function card(p, i) {
+  const daily = p.n.length === 8, k = daily ? '日' : p.n.slice(8), ic = `<span class="ic">${k === '晚' ? MOON : SUN}</span>`;   // 期号「年月日」是每日一期；带早、晚的是以前的
+  const win = !p.win.length ? '' : daily ? `${p.win[0].slice(5, 16)} – ${hm(p.win[1])}` : `${hm(p.win[0])} – ${hm(p.win[1])}`;
+  if (p.state !== 'done') {
+    return `<div class="card slot k-${k}" style="--i:${i}">${p.state === 'running' ? '<span class="spin"></span>' : ic}<b>${daily ? '这一期' : k + '报'}${p.state === 'running' ? '正在整理' : '没出完'}</b><span>${esc(win)}</span></div>`;
+  }
+  const done = readOf(p), left = p.ids.length - done;
+  const rd = !done ? '<span class="rd">未读</span>' : left ? `<span class="rd">剩 ${left} 条</span>` : '<span class="rd done">已读完</span>';
+  const col = (j) => BLOCK[p.secs[j][0]] || `var(--c${Math.min(SECS.indexOf(p.secs[j][0]) + 1 || 7, 7)})`;   // 颜色和三栏页一致
+  const secs = p.secs.length ? `<div class="secs"><div class="bar">${p.secs.map(([n, c], j) => `<i style="flex:${c};background:${col(j)}" title="${esc(n)} ${c} 条"></i>`).join('')}</div>
+      <div class="lg">${(daily ? p.secs.map((s, j) => [s, j]) : p.secs.map((s, j) => [s, j]).sort((a, b) => b[0][1] - a[0][1]).slice(0, 3)).map(([[n, c], j]) => `<span style="--c:${col(j)}">${esc(n)} ${c}</span>`).join('')}</div></div>` : '';
+  const must = p.must.length ? `<ul class="must">${p.must.slice(0, 3).map((m) => `<li><a href="${href(p.n, m.id)}"><span>${esc(m.t)}</span></a></li>`).join('')}${p.must.length > 3 ? `<li class="more">还有 ${p.must.length - 3} 条${daily ? '头条' : '必看'}</li>` : ''}</ul>` : '';
+  const pics = p.imgs.length ? `<div class="pics">${p.imgs.map((m, j) => `<a href="${href(p.n, m.id)}" title="${esc(m.t)}"><img src="${base(p.n)}${p.legacy ? '原始消息/图' : 'raw/images'}/${encodeURIComponent(m.f)}" alt="" loading="lazy">${j === 2 && p.imgs.length > 3 ? `<span class="plus">+${p.imgs.length - 3}</span>` : ''}</a>`).join('')}</div>` : '';
+  const stat = p.groups != null ? `${p.groups} 个群 · ${p.messages} 条消息` : '';
+  return `<article class="card k-${k}" tabindex="0" role="link" data-href="${href(p.n)}" aria-label="${esc(p.issue || p.n)}" style="--i:${i}">
+    <div class="ch">${ic}<span class="kn">${daily ? '日报' : k + '报'}</span><span class="win">${esc(win)}</span>${rd}</div>
+    <div class="big"><b>${p.count}</b><span>条</span>${p.leads ? `<em>${daily ? '头条' : '必看'} ${p.leads}</em>` : ''}</div>
+    ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}${must}${pics}${secs}
+    <div class="cf"><span>${esc(stat)}</span><span class="pg" title="读了 ${done} / ${p.ids.length}"><i style="width:${(done / (p.ids.length || 1)) * 100}%"></i></span></div></article>`;
+}
+
+function render() {
+  const today = ymd(bj()), by = {};
+  for (const p of PS) (by[p.n.slice(0, 8)] ||= {})[p.n.slice(8)] = p;
+  if (!QUIET) by[today] ||= {};   // 今天还没出也占一格；示例只列已有的
+  const days = Object.keys(by).sort().reverse();
+  // 「现在」：今天这一期出了没有、下一期什么时候出
+  const tp = by[today]?.[''], left = until();
+  const expect = !C.start || `${today.slice(0, 4)}-${today.slice(4, 6)}-${today.slice(6)} ${C.run_at}` > C.start;   // 今天的出报时刻晚于「起始」，今天才有这一期
+  const t = bj().toISOString().slice(11, 16);
+  const msg = tp?.state === 'done' ? `今天这期出了，明早 <b>${C.run_at}</b> 出下一期`
+    : tp?.state === 'running' ? '今天这期正在整理'
+    : !expect ? `明早 <b>${C.run_at}</b> 出第一期`
+    : left ? `<b>${C.run_at}</b> 出今天这期，还有 ${dur(left)}` : `${C.run_at} 的这期还没出，等定时任务补跑`;
+  const nowHTML = QUIET ? '' : `<div class="now"><div class="t"><b>${t}</b><span>现在</span></div><div class="msg">${msg}</div></div>`;
+  let i = 0, total = 0, unread = 0;
+  const one = (p) => {
+    if (p.state === 'done') { total += p.count || 0; if (readOf(p) < p.ids.length) unread++; }
+    return filter === 'unread' && p.state === 'done' && readOf(p) >= p.ids.length ? '' : card(p, i++);
+  };
+  const html = days.map((d) => {
+    // 一天一张卡；以前的早报、晚报那几天照旧左早右晚两张。今天还没出的，放一张等着的空卡
+    const cs = (by[d][''] ? one(by[d]['']) : '') + ['早', '晚'].map((k) => (by[d][k] ? one(by[d][k]) : '')).join('')
+      || (d === today && expect && !by[d][''] && !by[d].早 && !by[d].晚 ? `<div class="card slot k-日" style="--i:${i++}"><span class="ic">${SUN}</span><b>${C.run_at} 出今天这期</b><span>${left ? `还有 ${dur(left)}` : '到点了，等定时任务补跑'}</span></div>` : '');
+    if (!cs.trim()) return '';
+    const dt = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)));
+    return `<section class="day${d === today ? ' today' : ''}" id="d${d}"><div class="when"><span class="dd">${String(dt.getUTCDate()).padStart(2, '0')}</span><span class="mm">${dt.getUTCMonth() + 1}月 · 周${WEEK[dt.getUTCDay()]}</span>${d === today ? '<span class="tag">今天</span>' : ''}</div><div class="cards">${cs}</div></section>`;
+  }).join('');
+  $('sub').textContent = `${PS.filter((p) => p.state === 'done').length} 期 · ${total} 条${unread ? ` · ${unread} 期没读完` : ''}`;
+  $('tl').classList.toggle('first', first);
+  $('tl').innerHTML = nowHTML + (html || '<p class="empty">没有未读的了</p>');
+  first = false;
+}
+
+async function load() {
+  let ps;
+  try { if (STATIC) ps = window.STATIC_ISSUES; else { const r = await fetch('/api/issues', { cache: 'no-store' }); if (!r.ok) throw r.status; ps = await r.json(); } }
+  catch (e) { if (!PS.length) $('tl').innerHTML = '<p class="empty">读不到简报列表，过一分钟会自动重试</p>'; return; }
+  PS = ps;
+  const s = JSON.stringify(ps) + filter + bj().toISOString().slice(11, 16) + PS.map(readOf).join();
+  if (s !== sig) { sig = s; render(); }
+}
+
+$('tl').addEventListener('click', (e) => {
+  if (e.target.closest('a')) return;   // 必看标题、配图自己有链接
+  const c = e.target.closest('.card[data-href]'); if (c) location.href = c.dataset.href;
+});
+$('seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f; $('seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); sig = ''; load();
+});
+// J 下一期，K 上一期，回车打开；方向键留给页面滚动，带 Cmd / Ctrl / Alt 的组合键不管
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const cs = [...document.querySelectorAll('.card[data-href]')]; if (!cs.length) return;
+  const at = cs.indexOf(document.activeElement);
+  if (e.key === 'Enter' && at >= 0) { location.href = cs[at].dataset.href; return; }
+  const d = e.key === 'j' ? 1 : e.key === 'k' ? -1 : 0; if (!d) return;
+  e.preventDefault();
+  const n = cs[Math.max(0, Math.min(cs.length - 1, at < 0 ? 0 : at + d))];
+  n.focus({ preventScroll: true });
+  const r = n.getBoundingClientRect();   // 只滚这一页；scrollIntoView 在页面被嵌进别的网页时会连外面一起滚
+  scrollTo({ top: scrollY + r.top - (innerHeight - r.height) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+});
+// 打开、从三栏页读完回来（含浏览器后退）、切回这个标签页都重新取；每分钟取一次，新一期一分钟内出现，倒计时跟着走
+addEventListener('pageshow', load);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden) load(); }, 60000);
+</script>
+</body>
+</html>

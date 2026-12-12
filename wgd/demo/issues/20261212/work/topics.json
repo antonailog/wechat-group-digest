@@ -1,0 +1,710 @@
+{
+ "topics": [
+  {
+   "topic_id": "t01",
+   "headline": "有人收到 Nimbus 邮件：编程额度要改成按周发算力点",
+   "topic_summary": "有人收到 Nimbus 邮件：编程额度要改成按周发算力点。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G04-2012",
+    "G04-2013",
+    "G04-2014",
+    "G04-2015",
+    "G04-2016",
+    "G04-2017",
+    "G04-2018",
+    "G04-2019",
+    "G04-2020",
+    "G04-2021"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t02",
+   "headline": "重度用户担心按周封顶后周中就用完",
+   "topic_summary": "重度用户担心按周封顶后周中就用完。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G02-2007",
+    "G02-2008",
+    "G02-2009",
+    "G02-2010",
+    "G02-2011",
+    "G02-2012",
+    "G02-2013"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t03",
+   "headline": "要不要先转年付锁住旧规则",
+   "topic_summary": "要不要先转年付锁住旧规则。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G01-2013",
+    "G01-2014",
+    "G01-2015",
+    "G01-2016",
+    "G01-2017"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t04",
+   "headline": "三位群友的 Nimbus 账号深夜被停用，都用飞鱼卡付费",
+   "topic_summary": "三位群友的 Nimbus 账号深夜被停用，都用飞鱼卡付费。",
+   "section": "风险与变动",
+   "msg_type": "风控封号",
+   "msg_ids": [
+    "G04-2001",
+    "G04-2002",
+    "G04-2003",
+    "G04-2004",
+    "G04-2005",
+    "G04-2006",
+    "G04-2007",
+    "G04-2008",
+    "G04-2009",
+    "G04-2010",
+    "G04-2011"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t05",
+   "headline": "另一例被停用的账号是三人合用；申诉入口",
+   "topic_summary": "另一例被停用的账号是三人合用；申诉入口。",
+   "section": "风险与变动",
+   "msg_type": "风控封号",
+   "msg_ids": [
+    "G09-2009",
+    "G09-2010",
+    "G09-2011",
+    "G09-2012",
+    "G09-2013",
+    "G09-2014",
+    "G09-2015"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t06",
+   "headline": "北辰域名通知 .ai 域名续费元旦起涨价",
+   "topic_summary": "12 月 31 日前续费还按 560 元旧价，一次最多续 5 年；群友问过，别的注册商 1 月也会跟涨。",
+   "section": "风险与变动",
+   "msg_type": "价格/额度调整",
+   "msg_ids": [
+    "G01-2023",
+    "G01-2024",
+    "G01-2025",
+    "G01-2026",
+    "G01-2027",
+    "G01-2028"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t07",
+   "headline": "望京独立开发者周六聚",
+   "topic_summary": "12-12 周六 14:00，望京独立开发者周六聚（山丘咖啡二楼），群里接龙报名，还剩 8 位。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G07-2005",
+    "G07-2006",
+    "G07-2007",
+    "G07-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t08",
+   "headline": "深圳 Agent 工程师线下",
+   "topic_summary": "12-13 周日 14:00，深圳 Agent 工程师线下（南山），报名表人工审核，限 40 人。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G06-2001",
+    "G06-2002",
+    "G06-2003",
+    "G06-2004"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t09",
+   "headline": "Nimbus 开发者日上海场开始报名",
+   "topic_summary": "12-15 周二截止，Nimbus 开发者日上海场（12-19）报名，扫海报报名，审核制，免费。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G02-2023",
+    "G02-2024",
+    "G02-2025",
+    "G02-2026",
+    "G02-2027",
+    "G02-2028"
+   ],
+   "selected_images": [
+    {
+     "file": "nimbus-devday.jpg",
+     "msg_id": "G02-2024"
+    }
+   ]
+  },
+  {
+   "topic_id": "t10",
+   "headline": "出海增长夜话（线上）",
+   "topic_summary": "12-14 周一 20:00，出海增长夜话：大促后怎么留住用户（线上），会议号见群公告，有回放。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G03-2018",
+    "G03-2019",
+    "G03-2020",
+    "G03-2021"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t11",
+   "headline": "Kite 0.9 发布：子 Agent 并行，模型自由接入",
+   "topic_summary": "Kite 0.9 发布：子 Agent 并行，模型自由接入。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G09-2001",
+    "G09-2002",
+    "G09-2003",
+    "G09-2004",
+    "G09-2005",
+    "G09-2006",
+    "G09-2007",
+    "G09-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t12",
+   "headline": "并行的代价：同一个任务 token 用量是单 Agent 的三倍",
+   "topic_summary": "并行的代价：同一个任务 token 用量是单 Agent 的三倍。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G02-2014",
+    "G02-2015",
+    "G02-2016",
+    "G02-2017",
+    "G02-2018",
+    "G02-2019",
+    "G02-2020"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t13",
+   "headline": "Lumen 开源 7B 代码模型 Lumen-Coder",
+   "topic_summary": "Lumen 开源 7B 代码模型 Lumen-Coder。",
+   "section": "产品与工具",
+   "msg_type": "模型发布",
+   "msg_ids": [
+    "G05-2004",
+    "G05-2005",
+    "G05-2006",
+    "G05-2007",
+    "G05-2008",
+    "G05-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t14",
+   "headline": "拿 Lumen-Coder 当 Agent 的执行模型：20 个任务过 9 个",
+   "topic_summary": "拿 Lumen-Coder 当 Agent 的执行模型：20 个任务过 9 个。",
+   "section": "实战与复盘",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G06-2010",
+    "G06-2011",
+    "G06-2012",
+    "G06-2013",
+    "G06-2014",
+    "G06-2015"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t15",
+   "headline": "字幕翻译工具 CaptionBridge 首月复盘",
+   "topic_summary": "字幕翻译工具 CaptionBridge 首月复盘。",
+   "section": "实战与复盘",
+   "msg_type": "案例/踩坑复盘",
+   "msg_ids": [
+    "G03-2007",
+    "G03-2008",
+    "G03-2009",
+    "G03-2010",
+    "G03-2011",
+    "G03-2012",
+    "G03-2013",
+    "G03-2014",
+    "G03-2015",
+    "G03-2016",
+    "G03-2017"
+   ],
+   "selected_images": [
+    {
+     "file": "captionbridge-month1.jpg",
+     "msg_id": "G03-2008"
+    }
+   ]
+  },
+  {
+   "topic_id": "t16",
+   "headline": "「先找词再做产品」的顺序",
+   "topic_summary": "「先找词再做产品」的顺序。",
+   "section": "实战与复盘",
+   "msg_type": "案例/踩坑复盘",
+   "msg_ids": [
+    "G01-2029",
+    "G01-2030",
+    "G01-2031",
+    "G01-2032",
+    "G01-2033"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t17",
+   "headline": "给 Agent 做评测的三步土办法",
+   "topic_summary": "给 Agent 做评测的三步土办法。",
+   "section": "资料与讨论",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G06-2016",
+    "G06-2017",
+    "G06-2018",
+    "G06-2019",
+    "G06-2020",
+    "G06-2021",
+    "G06-2022"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t18",
+   "headline": "产品侧也该先写「什么算好」",
+   "topic_summary": "产品侧也该先写「什么算好」。",
+   "section": "资料与讨论",
+   "msg_type": "案例/踩坑复盘",
+   "msg_ids": [
+    "G10-2009",
+    "G10-2010",
+    "G10-2011",
+    "G10-2012",
+    "G10-2013",
+    "G10-2014"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t19",
+   "headline": "降息落地后黄金和美元资产怎么办",
+   "topic_summary": "周四凌晨海外议息降了 25 个基点，符合预期；群里对黄金和美元资产各有两种看法，没有定论。",
+   "section": "宏观与市场",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G08-2003",
+    "G08-2004",
+    "G08-2005",
+    "G08-2006",
+    "G08-2007",
+    "G08-2008",
+    "G08-2009",
+    "G08-2010",
+    "G08-2011"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t20",
+   "headline": "Tidy 剪贴板 2.0：本地语义搜索",
+   "topic_summary": "Tidy 剪贴板 2.0：本地语义搜索。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G05-2013",
+    "G05-2014",
+    "G05-2015",
+    "G05-2016",
+    "G05-2017",
+    "G05-2018",
+    "G05-2019"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t21",
+   "headline": "Tidy 语义搜索中文效果一般",
+   "topic_summary": "Tidy 语义搜索中文效果一般。",
+   "section": "产品与工具",
+   "msg_type": "实测/横评",
+   "msg_ids": [
+    "G01-2018",
+    "G01-2019",
+    "G01-2020",
+    "G01-2021",
+    "G01-2022"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t22",
+   "headline": "渡口晚高峰变慢，备用线路 B 可用",
+   "topic_summary": "渡口晚高峰变慢，备用线路 B 可用。",
+   "section": "风险与变动",
+   "msg_type": "服务异动/故障",
+   "msg_ids": [
+    "G04-2022",
+    "G04-2023",
+    "G04-2024",
+    "G04-2025",
+    "G04-2026",
+    "G04-2027",
+    "G04-2028"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t23",
+   "headline": "渡口连续三天晚高峰慢，有人改到清晨跑批量",
+   "topic_summary": "渡口连续三天晚高峰慢，有人改到清晨跑批量。",
+   "section": "风险与变动",
+   "msg_type": "服务异动/故障",
+   "msg_ids": [
+    "G02-2032",
+    "G02-2033",
+    "G02-2034",
+    "G02-2035",
+    "G02-2036",
+    "G02-2037"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t24",
+   "headline": "独立开发有收入后注册个体户还是公司",
+   "topic_summary": "独立开发有收入后注册个体户还是公司。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G01-2001",
+    "G01-2002",
+    "G01-2003",
+    "G01-2004",
+    "G01-2005",
+    "G01-2006",
+    "G01-2007"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t25",
+   "headline": "用个体户接企业单被退回的经历",
+   "topic_summary": "用个体户接企业单被退回的经历。",
+   "section": "资料与讨论",
+   "msg_type": "观点争论",
+   "msg_ids": [
+    "G07-2009",
+    "G07-2010",
+    "G07-2011",
+    "G07-2012",
+    "G07-2013",
+    "G07-2014"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t26",
+   "headline": "Nimbus Code 长会话手动压缩",
+   "topic_summary": "有群友说长会话别等自动压缩，换任务时手动执行 /compact，自己统计一周额度少用约三成。",
+   "section": "产品与工具",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G02-2003",
+    "G02-2004",
+    "G02-2005",
+    "G02-2006"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t27",
+   "headline": "Kite 并行数可以调小",
+   "topic_summary": "在 kite.toml 里加 max_subagents = 2，并行的子 Agent 从默认 4 个降到 2 个。",
+   "section": "产品与工具",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G09-2016",
+    "G09-2017",
+    "G09-2018"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t28",
+   "headline": "录屏转动图的开源小工具 Gifsmith",
+   "topic_summary": "能框选区域录屏，直接导出动图并自动压到 2M 以内，适合放进发版说明。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G05-2001",
+    "G05-2002",
+    "G05-2003"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t29",
+   "headline": "个体户能不能直接收美元",
+   "topic_summary": "群友解答：在出海收款平台 Pavo Pay 开户后结汇到对公账户，手续费 0.8%，要执照、身份证和产品网址。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G03-2003",
+    "G03-2004",
+    "G03-2005",
+    "G03-2006"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t30",
+   "headline": "写代码前先让模型列验收标准",
+   "topic_summary": "两位群友的做法：先让模型列出验收标准和「不做什么」，确认后再动手，返工明显变少。",
+   "section": "资料与讨论",
+   "msg_type": "Prompt/Skill/模板",
+   "msg_ids": [
+    "G06-2007",
+    "G06-2008",
+    "G06-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t31",
+   "headline": "16G 内存没独显能不能跑 7B 模型",
+   "topic_summary": "群友解答：量化到 4bit 约占 5G 内存，纯 CPU 每秒约 8 个 token，聊天能用，代码补全偏慢。",
+   "section": "资料与讨论",
+   "msg_type": "有解问答",
+   "msg_ids": [
+    "G05-2010",
+    "G05-2011",
+    "G05-2012"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t32",
+   "headline": "落地页模板站 Plinth 年终五折",
+   "topic_summary": "全站模板终身授权 299 元；去年买过的群友说更新勤，表单和定价页组件能直接用。",
+   "section": "活动与机会",
+   "msg_type": "优惠/福利",
+   "msg_ids": [
+    "G01-2008",
+    "G01-2009"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t33",
+   "headline": "并行任务用 git worktree",
+   "topic_summary": "让 Agent 同时做两件事时，用 git worktree 各开一个工作目录，互不踩文件，做完再合并。",
+   "section": "产品与工具",
+   "msg_type": "工作流/技巧",
+   "msg_ids": [
+    "G02-2029",
+    "G02-2030",
+    "G02-2031"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t34",
+   "headline": "开源可商用的中文字体霞光黑体",
+   "topic_summary": "有 9 个字重，群友说中英混排比系统默认黑体好看，适合做海报和落地页。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G10-2006",
+    "G10-2007",
+    "G10-2008"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t35",
+   "headline": "Nimbus 完成新一轮融资",
+   "topic_summary": "转进群的报道称估值升至 610 亿美元，资金主要用于自建算力。",
+   "section": "行业要闻",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G02-2001",
+    "G02-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t36",
+   "headline": "青杉 2.0 发布，价格减半",
+   "topic_summary": "青杉 2.0 发布，价格减半。",
+   "section": "行业要闻",
+   "msg_type": "模型发布",
+   "msg_ids": [
+    "G06-2005",
+    "G06-2006"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t37",
+   "headline": "青杉 2.0 发布会速记",
+   "topic_summary": "青杉 2.0 发布会速记。",
+   "section": "行业要闻",
+   "msg_type": "模型发布",
+   "msg_ids": [
+    "G02-2021",
+    "G02-2022"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t38",
+   "headline": "Corvus 三季度财报",
+   "topic_summary": "转发的报道称三季度数据中心收入同比增长 62%，盘后股价涨约 5%。",
+   "section": "宏观与市场",
+   "msg_type": "市场行情",
+   "msg_ids": [
+    "G08-2001",
+    "G08-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t39",
+   "headline": "海外应用商店要求标注 AI 生成内容",
+   "topic_summary": "审核指南更新：AI 生成的图文和语音须在应用内标注，1 月 15 日起审核时检查。",
+   "section": "行业要闻",
+   "msg_type": "政策/财税/合规",
+   "msg_ids": [
+    "G03-2001",
+    "G03-2002"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t40",
+   "headline": "开源向量库 Tessera 1.0",
+   "topic_summary": "发布说明的标题称单机可支持 1 亿向量；转进群的只有链接，没有性能对比。",
+   "section": "产品与工具",
+   "msg_type": "工具/开源",
+   "msg_ids": [
+    "G06-2023"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t41",
+   "headline": "欧洲拟推迟通用模型合规条款",
+   "topic_summary": "转发的报道称监管机构拟把通用模型的合规条款推迟一年执行，目前还是提案。",
+   "section": "行业要闻",
+   "msg_type": "政策/财税/合规",
+   "msg_ids": [
+    "G10-2004",
+    "G10-2005"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t42",
+   "headline": "Lumen 与 Stratus 云签算力合同",
+   "topic_summary": "转发的报道称合同总额约 120 亿美元，为期五年，未披露具体算力规模。",
+   "section": "行业要闻",
+   "msg_type": "大厂/行业动向",
+   "msg_ids": [
+    "G08-2012"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t43",
+   "headline": "早间问候和咖啡闲聊",
+   "topic_summary": "两位群友互道早安，聊天气和咖啡店的新豆子。",
+   "section": "资料与讨论",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G07-2001",
+    "G07-2002",
+    "G07-2003",
+    "G07-2004"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t44",
+   "headline": "有人发「7 天 AI 副业训练营」招生广告",
+   "topic_summary": "一条训练营招生广告和报名链接，没有可核实的内容。",
+   "section": "活动与机会",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G01-2010",
+    "G01-2011",
+    "G01-2012"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t45",
+   "headline": "有人问 Kite 好不好用，没有得到具体回答",
+   "topic_summary": "新人问 Kite 的使用感受，回复只有「好用」，没有细节。",
+   "section": "产品与工具",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G09-2019",
+    "G09-2020",
+    "G09-2021",
+    "G09-2022"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t46",
+   "headline": "车厘子团购接龙",
+   "topic_summary": "望京群里的水果团购接龙，和工作无关。",
+   "section": "资料与讨论",
+   "msg_type": "其他",
+   "msg_ids": [
+    "G07-2015",
+    "G07-2016",
+    "G07-2017"
+   ],
+   "selected_images": []
+  },
+  {
+   "topic_id": "t47",
+   "headline": "昨晚直播的回放链接已失效",
+   "topic_summary": "有人补发直播回放，链接 24 小时有效，转进群时已经打不开。",
+   "section": "活动与机会",
+   "msg_type": "活动/直播",
+   "msg_ids": [
+    "G10-2001",
+    "G10-2002",
+    "G10-2003"
+   ],
+   "selected_images": []
+  }
+ ]
+}

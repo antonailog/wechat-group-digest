@@ -1,0 +1,314 @@
+{
+ "P001": {
+  "id": "P001",
+  "display": "木木",
+  "raw": "木木",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo009"
+ },
+ "P002": {
+  "id": "P002",
+  "display": "阿哲",
+  "raw": "阿哲",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo016"
+ },
+ "P003": {
+  "id": "P003",
+  "display": "三石",
+  "raw": "三石",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo014"
+ },
+ "P004": {
+  "id": "P004",
+  "display": "老周",
+  "raw": "老周",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo001"
+ },
+ "P005": {
+  "id": "P005",
+  "display": "半山",
+  "raw": "半山",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo007"
+ },
+ "P006": {
+  "id": "P006",
+  "display": "阿宽",
+  "raw": "阿宽",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo022"
+ },
+ "P007": {
+  "id": "P007",
+  "display": "Mona",
+  "raw": "Mona",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo002"
+ },
+ "P008": {
+  "id": "P008",
+  "display": "南瓜",
+  "raw": "南瓜",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo023"
+ },
+ "P009": {
+  "id": "P009",
+  "display": "阿北",
+  "raw": "阿北",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo003"
+ },
+ "P010": {
+  "id": "P010",
+  "display": "小鹿",
+  "raw": "小鹿",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo004"
+ },
+ "P011": {
+  "id": "P011",
+  "display": "橙子",
+  "raw": "橙子",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo006"
+ },
+ "P012": {
+  "id": "P012",
+  "display": "阿杰",
+  "raw": "阿杰",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo036"
+ },
+ "P013": {
+  "id": "P013",
+  "display": "Nora",
+  "raw": "Nora",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo029"
+ },
+ "P014": {
+  "id": "P014",
+  "display": "Kevin",
+  "raw": "Kevin",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo005"
+ },
+ "P015": {
+  "id": "P015",
+  "display": "Zoe",
+  "raw": "Zoe",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo021"
+ },
+ "P016": {
+  "id": "P016",
+  "display": "Leo",
+  "raw": "Leo",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo024"
+ },
+ "P017": {
+  "id": "P017",
+  "display": "Finn",
+  "raw": "Finn",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo035"
+ },
+ "P018": {
+  "id": "P018",
+  "display": "麦子",
+  "raw": "麦子",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo037"
+ },
+ "P019": {
+  "id": "P019",
+  "display": "Sam",
+  "raw": "Sam",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo038"
+ },
+ "P020": {
+  "id": "P020",
+  "display": "夏至",
+  "raw": "夏至",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo030"
+ },
+ "P021": {
+  "id": "P021",
+  "display": "Tina",
+  "raw": "Tina",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo008"
+ },
+ "P022": {
+  "id": "P022",
+  "display": "青柠",
+  "raw": "青柠",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo025"
+ },
+ "P023": {
+  "id": "P023",
+  "display": "老秦",
+  "raw": "老秦",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo026"
+ },
+ "P024": {
+  "id": "P024",
+  "display": "墨墨",
+  "raw": "墨墨",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo039"
+ },
+ "P025": {
+  "id": "P025",
+  "display": "Lily",
+  "raw": "Lily",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo015"
+ },
+ "P026": {
+  "id": "P026",
+  "display": "石头",
+  "raw": "石头",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo028"
+ },
+ "P027": {
+  "id": "P027",
+  "display": "Hugo",
+  "raw": "Hugo",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo010"
+ },
+ "P028": {
+  "id": "P028",
+  "display": "柚子",
+  "raw": "柚子",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo031"
+ },
+ "P029": {
+  "id": "P029",
+  "display": "Jason",
+  "raw": "Jason",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo032"
+ },
+ "P030": {
+  "id": "P030",
+  "display": "Ray",
+  "raw": "Ray",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo018"
+ },
+ "P031": {
+  "id": "P031",
+  "display": "鱼丸",
+  "raw": "鱼丸",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo013"
+ },
+ "P032": {
+  "id": "P032",
+  "display": "阿岚",
+  "raw": "阿岚",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo011"
+ },
+ "P033": {
+  "id": "P033",
+  "display": "土豆",
+  "raw": "土豆",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo020"
+ },
+ "P034": {
+  "id": "P034",
+  "display": "蓝山",
+  "raw": "蓝山",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo034"
+ },
+ "P035": {
+  "id": "P035",
+  "display": "陈皮",
+  "raw": "陈皮",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo017"
+ },
+ "P036": {
+  "id": "P036",
+  "display": "大刘",
+  "raw": "大刘",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo012"
+ },
+ "P037": {
+  "id": "P037",
+  "display": "一苇",
+  "raw": "一苇",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo019"
+ },
+ "P038": {
+  "id": "P038",
+  "display": "小满",
+  "raw": "小满",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo033"
+ },
+ "P039": {
+  "id": "P039",
+  "display": "Vivi",
+  "raw": "Vivi",
+  "aliases": [],
+  "status": "ok",
+  "sender_id": "wxid_demo027"
+ }
+}
